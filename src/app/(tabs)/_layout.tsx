@@ -1,0 +1,130 @@
+import { Tabs } from 'expo-router';
+import { Home, Images, Heart, User, MoreHorizontal, Lock } from 'lucide-react-native';
+import { View, StyleSheet } from 'react-native';
+import { useAuth } from '../../context/AuthContext';
+
+export default function TabLayout() {
+  const { isAuthenticated } = useAuth();
+
+  const renderIcon = (Icon: any, color: any, size: number, locked: boolean) => {
+    const iconColor = color ?? '#999';
+
+    if (!locked) {
+      return <Icon color={iconColor} size={size} />;
+    }
+    return (
+      <View style={styles.lockedIconContainer}>
+        <Icon color={iconColor} size={size} />
+        <View style={styles.lockBadge}>
+          <Lock color="#fff" size={10} />
+        </View>
+      </View>
+    );
+  };
+
+  return (
+    <Tabs
+      screenOptions={{
+        tabBarStyle: {
+          position: 'absolute',
+          bottom: 25,
+          left: 20,
+          right: 20,
+          elevation: 0,
+          backgroundColor: '#ffffff',
+          borderRadius: 15,
+          height: 70,
+          shadowColor: '#000',
+          shadowOffset: {
+            width: 0,
+            height: 10,
+          },
+          shadowOpacity: 0.25,
+          shadowRadius: 3.5,
+        },
+        tabBarShowLabel: true,
+        tabBarActiveTintColor: '#5C6BC0',
+        tabBarInactiveTintColor: '#999',
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => renderIcon(Home, color, size, false),
+        }}
+      />
+      <Tabs.Screen
+        name="agenda"
+        options={{
+          title: 'Eventos',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => renderIcon(Images, color, size, false),
+        }}
+      />
+      <Tabs.Screen
+        name="contribua"
+        options={{
+          title: 'Contribua',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => renderIcon(Heart, color, size, !isAuthenticated),
+        }}
+        listeners={{
+          tabPress: (e) => {
+            if (!isAuthenticated) {
+              e.preventDefault();
+            }
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="perfil"
+        options={{
+          title: 'Perfil',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => renderIcon(User, color, size, !isAuthenticated),
+        }}
+        listeners={{
+          tabPress: (e) => {
+            if (!isAuthenticated) {
+              e.preventDefault();
+            }
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="mais"
+        options={{
+          title: 'Mais',
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => renderIcon(MoreHorizontal, color, size, !isAuthenticated),
+        }}
+        listeners={{
+          tabPress: (e) => {
+            if (!isAuthenticated) {
+              e.preventDefault();
+            }
+          },
+        }}
+      />
+    </Tabs>
+  );
+}
+
+const styles = StyleSheet.create({
+  lockedIconContainer: {
+    position: 'relative',
+  },
+  lockBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: '#EF4444',
+    borderRadius: 8,
+    width: 16,
+    height: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
