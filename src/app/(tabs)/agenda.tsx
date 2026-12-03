@@ -48,18 +48,22 @@ export default function AgendaScreen() {
   const currentYear = now.getFullYear();
   const currentMonth = now.getMonth() + 1;
 
-  // Filtrar eventos a partir de hoje em diante
-  const getEventosAPartirDeHoje = () => {
+  // Filtrar eventos do mês corrente a partir de hoje em diante
+  const getEventosDoMesCorrente = () => {
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
 
     return events.filter(evento => {
+      const [yearStr, monthStr] = evento.date.split('-');
+      const eventYear = parseInt(yearStr, 10);
+      const eventMonth = parseInt(monthStr, 10);
       const dataEvento = new Date(evento.date);
-      return dataEvento >= hoje;
+
+      return eventYear === currentYear && eventMonth === currentMonth && dataEvento >= hoje;
     });
   };
 
-  const eventosAtualizados = getEventosAPartirDeHoje();
+  const eventosAtualizados = getEventosDoMesCorrente();
   const calendarWeeks = useMemo(
     () => getMonthCalendar(currentYear, currentMonth),
     [currentYear, currentMonth]

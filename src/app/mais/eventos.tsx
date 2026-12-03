@@ -9,7 +9,8 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Images, X } from 'lucide-react-native';
+import { Images, X, Download } from 'lucide-react-native';
+import * as Sharing from 'expo-sharing';
 import { useEvents } from '../../context/EventsContext';
 
 const { width } = Dimensions.get('window');
@@ -26,6 +27,19 @@ export default function EventosScreen() {
   const { albums } = useEvents();
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
   const selectedAlbum = albums.find(album => album.id === selectedAlbumId);
+
+  async function handleDownloadPhoto(photoUri: string) {
+    try {
+      if (!(await Sharing.isAvailableAsync())) {
+        alert('Compartilhamento não disponível neste dispositivo.');
+        return;
+      }
+      await Sharing.shareAsync(photoUri);
+    } catch (err: any) {
+      console.warn('Erro ao compartilhar foto', err);
+      alert('Não foi possível baixar/compartilhar a foto.');
+    }
+  }
 
   return (
     <View style={styles.screen}>
@@ -89,11 +103,17 @@ export default function EventosScreen() {
             </View>
             <ScrollView contentContainerStyle={styles.photoGrid}>
               {selectedAlbum?.photos.map((photoUri, index) => (
-                <Image
-                  key={`${photoUri}-${index}`}
-                  source={{ uri: photoUri }}
-                  style={styles.photo}
-                />
+                <View key={`${photoUri}-${index}`} style={styles.photoContainer}>
+                  <Image source={{ uri: photoUri }} style={styles.photo} />
+                  <TouchableOpacity
+                    style={styles.downloadButton}
+                    onPress={() => void handleDownloadPhoto(photoUri)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Baixar ou compartilhar foto"
+                  >
+                    <Download size={16} color="#FFFFFF" />
+                  </TouchableOpacity>
+                </View>
               ))}
             </ScrollView>
           </View>
@@ -150,5 +170,29 @@ const styles = StyleSheet.create({
   modalTitle: { color: '#1F2937', fontSize: 20, fontWeight: '700' },
   modalDate: { color: '#6B7280', fontSize: 13, marginTop: 4 },
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  photo: { borderRadius: 12, height: 150, width: (width - 50) / 2 },
+  photoContainer: {
+    position: 'relative',
+    width: (width - 50) / 2,
+    height: 150,
+    borderRadius: 12,
+    overflow: 'hidden',
+    marginBottom: 10,
+    backgroundColor: '#E5E7EB',
+  },
+  photo: { width: '100%', height: '100%' },
+  downloadButton: {
+    position: 'absolute',
+    bottom: 8,
+    right: 8,
+    backgroundColor: 'rgba(92, 107, 192, 0.9)',
+    borderRadius: 18,
+    padding: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+    elevation: 3,
+  },
 });

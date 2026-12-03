@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useTransition } from 'react';
 import { supabase, isSupabaseConfigured } from './supabase';
+import { compressAndResizeImage } from './imageUtils';
 import {
   filterAndSortEvents,
   filterPhotosByEvent,
@@ -22,6 +23,7 @@ export default function App() {
   const [photos, setPhotos] = useState<AdminPhoto[]>([]);
   const [photoEventFilter, setPhotoEventFilter] = useState('all');
   const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoFormData, setPhotoFormData] = useState({
     event_id: '',
     image_url: '',
@@ -189,6 +191,33 @@ export default function App() {
     }
 
     void loadAdminData();
+  }
+
+  async function handlePhotoFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingPhoto(true);
+    try {
+      const compressed = await compressAndResizeImage(file);
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.jpg`;
+      const { error: uploadError } = await supabase.storage
+        .from('event-photos')
+        .upload(fileName, compressed);
+
+      if (uploadError) {
+        alert('Erro ao enviar imagem: ' + uploadError.message);
+      } else {
+        const { data: publicUrlData } = supabase.storage
+          .from('event-photos')
+          .getPublicUrl(fileName);
+        setPhotoFormData(prev => ({ ...prev, image_url: publicUrlData.publicUrl }));
+      }
+    } catch (err: any) {
+      alert('Erro ao comprimir/enviar imagem: ' + (err.message ?? err));
+    } finally {
+      setUploadingPhoto(false);
+    }
   }
 
   async function handleSavePhoto(e: React.FormEvent) {
@@ -764,6 +793,18 @@ export default function App() {
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Selecionar Imagem do Dispositivo (Comprimida automaticamente)</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoFileChange}
+                  disabled={uploadingPhoto}
+                  className="w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500 cursor-pointer"
+                />
+                {uploadingPhoto && <p className="text-xs text-indigo-400 mt-1">Comprimindo e enviando imagem...</p>}
               </div>
 
               <div>
