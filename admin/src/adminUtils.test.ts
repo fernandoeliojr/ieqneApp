@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   filterAndSortEvents,
+  filterPhotosByEvent,
   getDashboardStats,
   getEventStatus,
   type AdminEvent,
+  type AdminPhoto,
   type AttendanceRecord,
 } from './adminUtils';
 
@@ -65,5 +67,18 @@ describe('getDashboardStats', () => {
       totalAttendees: 2,
       upcomingEvents: 1,
     });
+  });
+});
+
+describe('filterPhotosByEvent', () => {
+  it('filters photos by event id or returns all when all/empty', () => {
+    const photos: AdminPhoto[] = [
+      { id: 'p1', event_id: 'event-1', image_url: 'url1', caption: 'Cap 1' },
+      { id: 'p2', event_id: 'event-2', image_url: 'url2', caption: 'Cap 2' },
+    ];
+
+    expect(filterPhotosByEvent(photos, 'event-1')).toHaveLength(1);
+    expect(filterPhotosByEvent(photos, 'all')).toHaveLength(2);
+    expect(filterPhotosByEvent(photos)).toHaveLength(2);
   });
 });

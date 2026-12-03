@@ -2,9 +2,11 @@ import React, { useEffect, useState, useTransition } from 'react';
 import { supabase, isSupabaseConfigured } from './supabase';
 import {
   filterAndSortEvents,
+  filterPhotosByEvent,
   getDashboardStats,
   getEventStatus,
   type AdminEvent,
+  type AdminPhoto,
   type AttendanceRecord,
 } from './adminUtils';
 
@@ -17,6 +19,15 @@ export default function App() {
 
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
+  const [photos, setPhotos] = useState<AdminPhoto[]>([]);
+  const [photoEventFilter, setPhotoEventFilter] = useState('all');
+  const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
+  const [photoFormData, setPhotoFormData] = useState({
+    event_id: '',
+    image_url: '',
+    caption: '',
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'future' | 'past'>('all');
   const [loadingData, setLoadingData] = useState(false);
@@ -33,7 +44,7 @@ export default function App() {
     group: 'Todos',
   });
 
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'events' | 'attendees'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'events' | 'attendees' | 'albums'>('dashboard');
   const [, startTransition] = useTransition();
 
   useEffect(() => {
@@ -59,9 +70,10 @@ export default function App() {
   async function loadAdminData() {
     setLoadingData(true);
     try {
-      const [eventsRes, attendeesRes] = await Promise.all([
+      const [eventsRes, attendeesRes, photosRes] = await Promise.all([
         supabase.from('events').select('*').order('date', { ascending: true }),
         supabase.from('attendees').select('event_id, attending'),
+        supabase.from('event_photos').select('*').order('created_at', { ascending: false }),
       ]);
 
       if (eventsRes.error) {
@@ -74,6 +86,12 @@ export default function App() {
         console.warn('Erro ao carregar presenças', attendeesRes.error.message);
       } else {
         setAttendance(attendeesRes.data ?? []);
+      }
+
+      if (photosRes.error) {
+        console.warn('Erro ao carregar fotos', photosRes.error.message);
+      } else {
+        setPhotos(photosRes.data ?? []);
       }
     } finally {
       setLoadingData(false);
@@ -171,6 +189,38 @@ export default function App() {
     }
 
     void loadAdminData();
+  }
+
+  async function handleSavePhoto(e: React.FormEvent) {
+    e.preventDefault();
+    if (!photoFormData.event_id || !photoFormData.image_url) return;
+
+    try {
+      const { error } = await supabase.from('event_photos').insert([photoFormData]);
+      if (error) {
+        alert('Erro ao salvar foto: ' + error.message);
+      } else {
+        setIsPhotoModalOpen(false);
+        setPhotoFormData({ event_id: '', image_url: '', caption: '' });
+        void loadAdminData();
+      }
+    } catch (err: any) {
+      alert('Erro ao salvar foto: ' + (err.message ?? err));
+    }
+  }
+
+  async function handleDeletePhoto(id: string) {
+    if (!confirm('Deseja realmente excluir esta foto?')) return;
+    try {
+      const { error } = await supabase.from('event_photos').delete().eq('id', id);
+      if (error) {
+        alert('Erro ao excluir foto: ' + error.message);
+      } else {
+        void loadAdminData();
+      }
+    } catch (err: any) {
+      alert('Erro ao excluir foto: ' + (err.message ?? err));
+    }
   }
 
   const now = new Date();
@@ -280,6 +330,16 @@ export default function App() {
           >
             👥 Participações ("Vou ir")
           </button>
+          <button
+            onClick={() => startTransition(() => setActiveTab('albums'))}
+            className={`w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              activeTab === 'albums'
+                ? 'bg-indigo-600 text-white'
+                : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            📸 Álbum de Fotos
+          </button>
         </nav>
 
         <div className="p-4 border-t border-slate-800">
@@ -299,6 +359,7 @@ export default function App() {
             {activeTab === 'dashboard' && 'Visão Geral'}
             {activeTab === 'events' && 'Gerenciamento de Eventos'}
             {activeTab === 'attendees' && 'Resumo de Presenças'}
+            {activeTab === 'albums' && 'Álbum de Fotos dos Eventos'}
           </h1>
           <button
             onClick={() => void loadAdminData()}
@@ -478,6 +539,91 @@ export default function App() {
               </div>
             </div>
           )}
+
+          {activeTab === 'albums' && (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3 w-full sm:w-auto flex-1">
+                  <select
+                    value={photoEventFilter}
+                    onChange={e => setPhotoEventFilter(e.target.value)}
+                    className="w-full sm:w-80 px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  >
+                    <option value="all">Todos os Eventos (Álbum)</option>
+                    {events.map(ev => (
+                      <option key={ev.id} value={ev.id}>
+                        {ev.title} ({ev.date})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setPhotoFormData({
+                      event_id: events[0]?.id ?? '',
+                      image_url: '',
+                      caption: '',
+                    });
+                    setIsPhotoModalOpen(true);
+                  }}
+                  className="w-full sm:w-auto px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg text-sm transition-colors shadow-sm"
+                >
+                  + Adicionar Foto
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                {filterPhotosByEvent(photos, photoEventFilter).map(photo => {
+                  const ev = events.find(e => e.id === photo.event_id);
+                  return (
+                    <div
+                      key={photo.id}
+                      className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm flex flex-col"
+                    >
+                      <div className="h-48 bg-slate-950 relative overflow-hidden">
+                        {photo.image_url ? (
+                          <img
+                            src={photo.image_url}
+                            alt={photo.caption || 'Foto do Evento'}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-slate-600 text-xs">
+                            Sem Imagem
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
+                        <div>
+                          <p className="text-xs font-semibold text-indigo-400">
+                            {ev?.title ?? 'Evento Geral'}
+                          </p>
+                          <p className="text-sm text-slate-200 mt-1">
+                            {photo.caption || 'Sem legenda'}
+                          </p>
+                        </div>
+                        <div className="pt-2 border-t border-slate-800 flex justify-end">
+                          <button
+                            onClick={() => void handleDeletePhoto(photo.id)}
+                            className="px-2.5 py-1 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs rounded-md transition-colors"
+                          >
+                            Excluir Foto
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {filterPhotosByEvent(photos, photoEventFilter).length === 0 && (
+                <div className="bg-slate-900 border border-slate-800 rounded-xl p-12 text-center text-slate-500 text-sm">
+                  Nenhuma foto cadastrada no álbum para este filtro.
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </main>
 
@@ -589,6 +735,73 @@ export default function App() {
                   className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg text-sm transition-colors"
                 >
                   {editingEvent ? 'Salvar Alterações' : 'Criar Evento'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Photo Modal */}
+      {isPhotoModalOpen && (
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-6 shadow-2xl">
+            <h2 className="text-lg font-bold text-white mb-4">Adicionar Foto ao Álbum</h2>
+
+            <form onSubmit={handleSavePhoto} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Selecionar Evento</label>
+                <select
+                  required
+                  value={photoFormData.event_id}
+                  onChange={e => setPhotoFormData({ ...photoFormData, event_id: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="">Selecione um evento...</option>
+                  {events.map(ev => (
+                    <option key={ev.id} value={ev.id}>
+                      {ev.title} ({ev.date})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">URL da Imagem</label>
+                <input
+                  type="url"
+                  required
+                  value={photoFormData.image_url}
+                  onChange={e => setPhotoFormData({ ...photoFormData, image_url: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="https://images.unsplash.com/..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1">Legenda (Opcional)</label>
+                <input
+                  type="text"
+                  value={photoFormData.caption}
+                  onChange={e => setPhotoFormData({ ...photoFormData, caption: e.target.value })}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Ex: Momento de louvor no culto"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsPhotoModalOpen(false)}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium rounded-lg text-sm transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg text-sm transition-colors shadow-sm"
+                >
+                  Salvar Foto
                 </button>
               </div>
             </form>
