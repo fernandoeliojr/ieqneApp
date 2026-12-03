@@ -80,18 +80,16 @@ export default function HomeScreen() {
 
       {isAuthenticated && (
         <>
-          <View style={styles.sectionContainer}>
-            <TouchableOpacity style={styles.sectionHeader} onPress={() => setAgendaExpanded(!agendaExpanded)}>
-              <Text style={styles.sectionTitle}>Minha Agenda</Text>
-              {agendaExpanded ? <ChevronUp size={20} color="#333" /> : <ChevronDown size={20} color="#333" />}
-            </TouchableOpacity>
+          {favoritos.length > 0 && (
+            <View style={styles.sectionContainer}>
+              <TouchableOpacity style={styles.sectionHeader} onPress={() => setAgendaExpanded(!agendaExpanded)}>
+                <Text style={styles.sectionTitle}>Minha Agenda</Text>
+                {agendaExpanded ? <ChevronUp size={20} color="#333" /> : <ChevronDown size={20} color="#333" />}
+              </TouchableOpacity>
 
-            {agendaExpanded && (
-              <View style={styles.sectionContent}>
-                {favoritos.length === 0 ? (
-                  <Text style={styles.emptyText}>Nenhum evento favoritado.</Text>
-                ) : (
-                  favoritos.map(evento => (
+              {agendaExpanded && (
+                <View style={styles.sectionContent}>
+                  {favoritos.map(evento => (
                     <View key={evento.id} style={styles.favoritoCard}>
                       <Heart size={20} color="#EF4444" fill="#EF4444" />
                       <View style={styles.favoritoInfo}>
@@ -99,11 +97,11 @@ export default function HomeScreen() {
                         <Text style={styles.favoritoData}>{evento.date} · {evento.time}</Text>
                       </View>
                     </View>
-                  ))
-                )}
-              </View>
-            )}
-          </View>
+                  ))}
+                </View>
+              )}
+            </View>
+          )}
 
           <View style={styles.sectionContainer}>
             <TouchableOpacity style={styles.sectionHeader} onPress={() => setProximosExpanded(!proximosExpanded)}>
