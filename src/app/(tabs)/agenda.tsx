@@ -8,7 +8,8 @@ import {
   Dimensions,
   TextInput,
 } from 'react-native';
-import { Heart, Calendar, Clock, Search, X } from 'lucide-react-native';
+import * as Linking from 'expo-linking';
+import { Heart, Calendar, Clock, Search, X, Share2 } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -16,6 +17,7 @@ import { useEvents } from '../../context/EventsContext';
 import { useAuth } from '../../context/AuthContext';
 import { filterEvents } from '../../utils/eventSearch';
 import { getMonthCalendar, getDaysWithEvents } from '../../utils/calendarUtils';
+import { createWhatsAppUrl } from '../../utils/eventShare';
 
 const { width } = Dimensions.get('window');
 const CAROUSEL_WIDTH = width - 40;
@@ -23,6 +25,12 @@ const CAROUSEL_WIDTH = width - 40;
 function formatDate(date: string) {
   const [year, month, day] = date.split('-');
   return `${day}/${month}/${year}`;
+}
+
+function shareEventOnWhatsApp(event: { title: string; date: string; time: string; location: string }) {
+  Linking.openURL(createWhatsAppUrl(event)).catch(() => {
+    console.warn('Não foi possível abrir o WhatsApp');
+  });
 }
 
 export default function AgendaScreen() {
@@ -220,19 +228,28 @@ export default function AgendaScreen() {
                 </View>
                 <Text style={styles.eventoLocal}>{event.location}</Text>
               </View>
-              {isAuthenticated && (
+              <View style={styles.eventoActions}>
                 <TouchableOpacity
-                  onPress={() => toggleFavorite(event.id)}
+                  onPress={() => shareEventOnWhatsApp(event)}
                   accessibilityRole="button"
-                  accessibilityLabel={isFavorite ? `Remover lembrete de ${event.title}` : `Adicionar lembrete de ${event.title}`}
+                  accessibilityLabel={`Compartilhar ${event.title} no WhatsApp`}
                 >
-                  <Heart
-                    size={24}
-                    color={isFavorite ? '#EF4444' : '#999'}
-                    fill={isFavorite ? '#EF4444' : 'transparent'}
-                  />
+                  <Share2 size={24} color="#25D366" />
                 </TouchableOpacity>
-              )}
+                {isAuthenticated && (
+                  <TouchableOpacity
+                    onPress={() => toggleFavorite(event.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={isFavorite ? `Remover lembrete de ${event.title}` : `Adicionar lembrete de ${event.title}`}
+                  >
+                    <Heart
+                      size={24}
+                      color={isFavorite ? '#EF4444' : '#999'}
+                      fill={isFavorite ? '#EF4444' : 'transparent'}
+                    />
+                  </TouchableOpacity>
+                )}
+              </View>
             </View>
           );
         })}
@@ -422,6 +439,11 @@ const styles = StyleSheet.create({
   },
   eventoInfo: {
     flex: 1,
+  },
+  eventoActions: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
   },
   eventoTitulo: {
     fontSize: 18,
