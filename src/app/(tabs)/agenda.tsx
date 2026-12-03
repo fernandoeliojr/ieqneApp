@@ -3,15 +3,13 @@ import {
   View,
   StyleSheet,
   ScrollView,
-  Image,
   TouchableOpacity,
   Dimensions,
   TextInput,
 } from 'react-native';
 import * as Linking from 'expo-linking';
 import { Heart, Calendar, Clock, Search, X, Share2, ThumbsUp } from 'lucide-react-native';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ScrollViewInstance } from 'react-native';
+import { useMemo, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { useEvents } from '../../context/EventsContext';
 import { useAuth } from '../../context/AuthContext';
@@ -20,7 +18,6 @@ import { getMonthCalendar, getDaysWithEvents } from '../../utils/calendarUtils';
 import { createWhatsAppUrl } from '../../utils/eventShare';
 
 const { width } = Dimensions.get('window');
-const CAROUSEL_WIDTH = width - 40;
 
 function formatDate(date: string) {
   const [year, month, day] = date.split('-');
@@ -45,7 +42,6 @@ export default function AgendaScreen() {
   const { eventId } = useLocalSearchParams<{ eventId?: string }>();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const carouselRef = useRef<ScrollViewInstance>(null);
 
   // Get current month for calendar display
   const now = new Date();
@@ -84,22 +80,6 @@ export default function AgendaScreen() {
 
     return result;
   }, [eventosAtualizados, searchQuery, selectedDay, currentYear, currentMonth]);
-
-  useEffect(() => {
-    if (!eventId) return;
-
-    const selectedIndex = eventosFiltrados.findIndex(event => event.id === eventId);
-    if (selectedIndex < 0) return;
-
-    const timer = setTimeout(() => {
-      carouselRef.current?.scrollTo({
-        x: selectedIndex * width,
-        animated: false,
-      });
-    }, 0);
-
-    return () => clearTimeout(timer);
-  }, [eventId, eventosFiltrados]);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
@@ -179,39 +159,6 @@ export default function AgendaScreen() {
               );
             })
           )}
-        </View>
-      </View>
-
-      <View style={styles.carouselWrapper}>
-        <ScrollView
-          ref={carouselRef}
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          decelerationRate="fast"
-          snapToInterval={width}
-          style={styles.carousel}
-          accessibilityLabel="Carrossel de eventos da semana"
-        >
-          {eventosFiltrados.map(event => (
-            <View key={event.id} style={styles.carouselPage}>
-              <Image
-                source={{ uri: event.imageUri }}
-                style={styles.bannerImagem}
-                accessibilityLabel={`Banner de ${event.title}`}
-              />
-              <View style={styles.bannerCaption}>
-                <Text style={styles.bannerTitle} numberOfLines={1}>{event.title}</Text>
-                <Text style={styles.bannerDate}>{formatDate(event.date)} · {event.time}</Text>
-              </View>
-            </View>
-          ))}
-        </ScrollView>
-
-        <View style={styles.pagination} accessibilityLabel="Posições do carrossel">
-          {eventosFiltrados.map(event => (
-            <View key={event.id} style={styles.paginationDot} />
-          ))}
         </View>
       </View>
 
@@ -397,47 +344,6 @@ const styles = StyleSheet.create({
   },
   eventDotSelected: {
     backgroundColor: '#FFFFFF',
-  },
-  carouselWrapper: {
-    marginVertical: 20,
-  },
-  carousel: {
-    width,
-  },
-  carouselPage: {
-    width,
-    paddingHorizontal: 20,
-  },
-  bannerImagem: {
-    width: CAROUSEL_WIDTH,
-    height: 170,
-    borderRadius: 15,
-  },
-  bannerCaption: {
-    width: CAROUSEL_WIDTH,
-    marginTop: 8,
-  },
-  bannerTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1F2937',
-  },
-  bannerDate: {
-    fontSize: 13,
-    color: '#666',
-    marginTop: 2,
-  },
-  pagination: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginTop: 10,
-    gap: 6,
-  },
-  paginationDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: '#9FA8DA',
   },
   eventosLista: {
     paddingHorizontal: 20,
