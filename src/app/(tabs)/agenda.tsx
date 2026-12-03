@@ -8,13 +8,14 @@ import {
   Dimensions,
   TextInput,
 } from 'react-native';
-import { Heart, Calendar, Clock, Search } from 'lucide-react-native';
+import { Heart, Calendar, Clock, Search, X } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useEvents } from '../../context/EventsContext';
 import { useAuth } from '../../context/AuthContext';
 import { filterEvents } from '../../utils/eventSearch';
+import { getMonthCalendar, getDaysWithEvents } from '../../utils/calendarUtils';
 
 const { width } = Dimensions.get('window');
 const CAROUSEL_WIDTH = width - 40;
@@ -29,7 +30,13 @@ export default function AgendaScreen() {
   const { isAuthenticated } = useAuth();
   const { eventId } = useLocalSearchParams<{ eventId?: string }>();
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
   const carouselRef = useRef<ScrollViewInstance>(null);
+
+  // Get current month for calendar display
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
 
   // Filtrar eventos a partir de hoje em diante
   const getEventosAPartirDeHoje = () => {
@@ -43,10 +50,26 @@ export default function AgendaScreen() {
   };
 
   const eventosAtualizados = getEventosAPartirDeHoje();
-  const eventosFiltrados = useMemo(
-    () => filterEvents(eventosAtualizados, searchQuery),
-    [eventosAtualizados, searchQuery]
+  const calendarWeeks = useMemo(
+    () => getMonthCalendar(currentYear, currentMonth),
+    [currentYear, currentMonth]
   );
+  const daysWithEvents = useMemo(
+    () => getDaysWithEvents(eventosAtualizados, currentYear, currentMonth),
+    [eventosAtualizados, currentYear, currentMonth]
+  );
+
+  const eventosFiltrados = useMemo(() => {
+    let result = filterEvents(eventosAtualizados, searchQuery);
+
+    // If a calendar day is selected, filter to only that day's events
+    if (selectedDay !== null) {
+      const selectedDate = `${currentYear}-${String(currentMonth).padStart(2, '0')}-${String(selectedDay).padStart(2, '0')}`;
+      result = result.filter(event => event.date === selectedDate);
+    }
+
+    return result;
+  }, [eventosAtualizados, searchQuery, selectedDay, currentYear, currentMonth]);
 
   useEffect(() => {
     if (!eventId) return;
@@ -82,6 +105,67 @@ export default function AgendaScreen() {
           accessibilityLabel="Buscar por evento"
           returnKeyType="search"
         />
+      </View>
+
+      <View style={styles.calendarSection}>
+        <View style={styles.calendarHeader}>
+          <Text style={styles.calendarMonth}>
+            {new Date(currentYear, currentMonth - 1, 1).toLocaleDateString('pt-BR', {
+              month: 'long',
+              year: 'numeric',
+            })}
+          </Text>
+          {selectedDay !== null && (
+            <TouchableOpacity
+              onPress={() => setSelectedDay(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Limpar filtro de dia"
+            >
+              <X size={20} color="#6B7280" />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View style={styles.calendarGrid}>
+          {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab'].map((day, idx) => (
+            <Text key={`day-${idx}`} style={styles.calendarDayLabel}>
+              {day}
+            </Text>
+          ))}
+
+          {calendarWeeks.map((week, weekIdx) =>
+            week.map((day, dayIdx) => {
+              const hasEvents = day > 0 && daysWithEvents.has(day);
+              const isSelected = day === selectedDay;
+
+              return (
+                <TouchableOpacity
+                  key={`day-${weekIdx}-${dayIdx}`}
+                  style={[
+                    styles.calendarDay,
+                    day === 0 && styles.calendarDayEmpty,
+                    isSelected && styles.calendarDaySelected,
+                  ]}
+                  onPress={() => (day > 0 ? setSelectedDay(isSelected ? null : day) : null)}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    day > 0
+                      ? `${day} de ${new Date(currentYear, currentMonth - 1, 1).toLocaleDateString('pt-BR', {
+                          month: 'long',
+                        })}${hasEvents ? ', com eventos' : ''}`
+                      : undefined
+                  }
+                  disabled={day === 0}
+                >
+                  <Text style={[styles.calendarDayText, isSelected && styles.calendarDayTextSelected]}>
+                    {day > 0 ? day : ''}
+                  </Text>
+                  {hasEvents && day > 0 && <View style={[styles.eventDot, isSelected && styles.eventDotSelected]} />}
+                </TouchableOpacity>
+              );
+            })
+          )}
+        </View>
       </View>
 
       <View style={styles.carouselWrapper}>
@@ -198,6 +282,75 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     color: '#1F2937',
     fontSize: 16,
+  },
+  calendarSection: {
+    marginHorizontal: 20,
+    marginTop: 20,
+    padding: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  calendarHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  calendarMonth: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1F2937',
+    textTransform: 'capitalize',
+  },
+  calendarGrid: {
+    display: 'flex',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
+  calendarDayLabel: {
+    width: '14.28%',
+    textAlign: 'center',
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#6B7280',
+    paddingVertical: 8,
+  },
+  calendarDay: {
+    width: '14.28%',
+    aspectRatio: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+    marginBottom: 8,
+    position: 'relative',
+  },
+  calendarDayEmpty: {
+    backgroundColor: 'transparent',
+  },
+  calendarDaySelected: {
+    backgroundColor: '#5C6BC0',
+  },
+  calendarDayText: {
+    fontSize: 14,
+    color: '#1F2937',
+    fontWeight: '500',
+  },
+  calendarDayTextSelected: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+  eventDot: {
+    position: 'absolute',
+    bottom: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#EF4444',
+  },
+  eventDotSelected: {
+    backgroundColor: '#FFFFFF',
   },
   carouselWrapper: {
     marginVertical: 20,
