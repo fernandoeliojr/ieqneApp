@@ -4,9 +4,42 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useEvents } from '../../context/EventsContext';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../ThemeContext';
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = (width - 60) / 2;
+const themeColors = {
+  light: {
+    background: '#F3F4F6',
+    surface: '#ffffff',
+    textPrimary: '#1F2937',
+    textSecondary: '#666',
+    headerBg: '#5C6BC0',
+    headerText: '#fff',
+    loginBannerBg: '#E8EAF6',
+    loginBannerBorder: '#C5CAE9',
+    loginBannerTitle: '#303F9F',
+    loginBannerSubtitle: '#4B5563',
+    emptyText: '#666',
+    sectionTitle: '#1F2937',
+    cardBg: '#5C6BC0',
+    cardText: '#fff',
+  },
+  dark: {
+    background: '#0f172a',
+    surface: '#1e293b',
+    textPrimary: '#f1f5f9',
+    textSecondary: '#94a3b8',
+    headerBg: '#3730a3',
+    headerText: '#fff',
+    loginBannerBg: '#1e293b',
+    loginBannerBorder: '#475569',
+    loginBannerTitle: '#c7d2fe',
+    loginBannerSubtitle: '#94a3b8',
+    emptyText: '#94a3b8',
+    sectionTitle: '#f1f5f9',
+    cardBg: '#5C6BC0',
+    cardText: '#fff',
+  },
+} as const;
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -14,6 +47,8 @@ export default function HomeScreen() {
   const [proximosExpanded, setProximosExpanded] = useState(true);
   const { events, favoriteEventIds } = useEvents();
   const { isAuthenticated } = useAuth();
+  const { mode } = useTheme();
+  const isDark = mode === 'dark';
 
   const grupos = [
     { nome: 'Homens', slug: 'homens', icon: Users, cor: '#3B82F6' },
@@ -68,53 +103,57 @@ export default function HomeScreen() {
         })}
       </View>
 
-      {/* Seção Minha Agenda */}
-      <View style={styles.sectionContainer}>
-        <TouchableOpacity style={styles.sectionHeader} onPress={() => setAgendaExpanded(!agendaExpanded)}>
-          <Text style={styles.sectionTitle}>Minha Agenda</Text>
-          {agendaExpanded ? <ChevronUp size={20} color="#333" /> : <ChevronDown size={20} color="#333" />}
-        </TouchableOpacity>
+      {isAuthenticated && (
+        <>
+          {/* Seção Minha Agenda */}
+          <View style={styles.sectionContainer}>
+            <TouchableOpacity style={styles.sectionHeader} onPress={() => setAgendaExpanded(!agendaExpanded)}>
+              <Text style={styles.sectionTitle}>Minha Agenda</Text>
+              {agendaExpanded ? <ChevronUp size={20} color="#333" /> : <ChevronDown size={20} color="#333" />}
+            </TouchableOpacity>
 
-        {agendaExpanded && (
-          <View style={styles.sectionContent}>
-            {favoritos.length === 0 ? (
-              <Text style={styles.emptyText}>Nenhum evento favoritado.</Text>
-            ) : (
-              favoritos.map(evento => (
-                <View key={evento.id} style={styles.favoritoCard}>
-                  <Heart size={20} color="#EF4444" fill="#EF4444" />
-                  <View style={styles.favoritoInfo}>
-                    <Text style={styles.favoritoTitulo}>{evento.title}</Text>
-                    <Text style={styles.favoritoData}>{evento.date} · {evento.time}</Text>
-                  </View>
-                </View>
-              ))
+            {agendaExpanded && (
+              <View style={styles.sectionContent}>
+                {favoritos.length === 0 ? (
+                  <Text style={styles.emptyText}>Nenhum evento favoritado.</Text>
+                ) : (
+                  favoritos.map(evento => (
+                    <View key={evento.id} style={styles.favoritoCard}>
+                      <Heart size={20} color="#EF4444" fill="#EF4444" />
+                      <View style={styles.favoritoInfo}>
+                        <Text style={styles.favoritoTitulo}>{evento.title}</Text>
+                        <Text style={styles.favoritoData}>{evento.date} · {evento.time}</Text>
+                      </View>
+                    </View>
+                  ))
+                )}
+              </View>
             )}
           </View>
-        )}
-      </View>
 
-      {/* Seção Próximos Eventos */}
-      <View style={styles.sectionContainer}>
-        <TouchableOpacity style={styles.sectionHeader} onPress={() => setProximosExpanded(!proximosExpanded)}>
-          <Text style={styles.sectionTitle}>Próximos eventos</Text>
-          {proximosExpanded ? <ChevronUp size={20} color="#333" /> : <ChevronDown size={20} color="#333" />}
-        </TouchableOpacity>
+          {/* Seção Próximos Eventos */}
+          <View style={styles.sectionContainer}>
+            <TouchableOpacity style={styles.sectionHeader} onPress={() => setProximosExpanded(!proximosExpanded)}>
+              <Text style={styles.sectionTitle}>Próximos eventos</Text>
+              {proximosExpanded ? <ChevronUp size={20} color="#333" /> : <ChevronDown size={20} color="#333" />}
+            </TouchableOpacity>
 
-        {proximosExpanded && (
-          <View style={styles.gridContainer}>
-            {proximos.map(evento => (
-              <TouchableOpacity
-                key={evento.id}
-                style={[styles.eventoCard, { width: CARD_WIDTH }]}
-                onPress={() => router.push(`/(tabs)/agenda?eventId=${evento.id}`)}
-              >
-                <Text style={styles.cardTitulo} numberOfLines={2}>{evento.title}</Text>
-              </TouchableOpacity>
-            ))}
+            {proximosExpanded && (
+              <View style={styles.gridContainer}>
+                {proximos.map(evento => (
+                  <TouchableOpacity
+                    key={evento.id}
+                    style={[styles.eventoCard, { width: CARD_WIDTH }]}
+                    onPress={() => router.push(`/(tabs)/agenda?eventId=${evento.id}`)}
+                  >
+                    <Text style={styles.cardTitulo} numberOfLines={2}>{evento.title}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
           </View>
-        )}
-      </View>
+        </>
+      )}
     </ScrollView>
   );
 }
@@ -122,7 +161,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F3F4F6',
+    backgroundColor: themeColors[isDark ? 'dark' : 'light'].background,
   },
   contentContainer: {
     paddingBottom: 120, // Aumentado para dar mais espaço no final
@@ -131,12 +170,12 @@ const styles = StyleSheet.create({
     paddingTop: 60,
     paddingHorizontal: 20,
     paddingBottom: 20,
-    backgroundColor: '#5C6BC0',
+    backgroundColor: themeColors[isDark ? 'dark' : 'light'].headerBg,
   },
   titulo: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
+    color: themeColors[isDark ? 'dark' : 'light'].headerText,
     textAlign: 'center',
   },
   loginBanner: {
@@ -145,22 +184,22 @@ const styles = StyleSheet.create({
     marginHorizontal: 20,
     marginTop: 18,
     padding: 16,
-    backgroundColor: '#E8EAF6',
+    backgroundColor: themeColors[isDark ? 'dark' : 'light'].loginBannerBg,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#C5CAE9',
+    borderColor: themeColors[isDark ? 'dark' : 'light'].loginBannerBorder,
   },
   loginBannerTexto: {
     flex: 1,
     marginLeft: 12,
   },
   loginBannerTitulo: {
-    color: '#303F9F',
+    color: themeColors[isDark ? 'dark' : 'light'].loginBannerTitle,
     fontSize: 16,
     fontWeight: '700',
   },
   loginBannerSubtitulo: {
-    color: '#4B5563',
+    color: themeColors[isDark ? 'dark' : 'light'].loginBannerSubtitle,
     fontSize: 13,
     lineHeight: 19,
     marginTop: 4,
@@ -190,7 +229,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   grupoNome: {
-    color: '#1F2937',
+    color: themeColors[isDark ? 'dark' : 'light'].textPrimary,
     fontSize: 14,
     fontWeight: '700',
     marginTop: 8,
@@ -198,14 +237,14 @@ const styles = StyleSheet.create({
   },
   sectionContainer: { marginBottom: 20, paddingHorizontal: 20 },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  sectionTitle: { fontSize: 18, fontWeight: '600', color: '#1F2937' },
-  sectionContent: { backgroundColor: '#fff', padding: 15, borderRadius: 10 },
-  emptyText: { color: '#666', fontStyle: 'italic' },
+  sectionTitle: { fontSize: 18, fontWeight: '600', color: themeColors[isDark ? 'dark' : 'light'].sectionTitle },
+  sectionContent: { backgroundColor: themeColors[isDark ? 'dark' : 'light'].surface, padding: 15, borderRadius: 10 },
+  emptyText: { color: themeColors[isDark ? 'dark' : 'light'].emptyText, fontStyle: 'italic' },
   favoritoCard: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
   favoritoInfo: { marginLeft: 10 },
   favoritoTitulo: { fontWeight: '500' },
-  favoritoData: { fontSize: 12, color: '#666' },
+  favoritoData: { fontSize: 12, color: themeColors[isDark ? 'dark' : 'light'].textSecondary },
   gridContainer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  eventoCard: { backgroundColor: '#5C6BC0', padding: 15, borderRadius: 10, marginBottom: 10, height: 100, justifyContent: 'center' },
-  cardTitulo: { color: '#fff', fontWeight: 'bold', textAlign: 'center' },
+  eventoCard: { backgroundColor: themeColors[isDark ? 'dark' : 'light'].cardBg, padding: 15, borderRadius: 10, marginBottom: 10, height: 100, justifyContent: 'center' },
+  cardTitulo: { color: themeColors[isDark ? 'dark' : 'light'].cardText, fontWeight: 'bold', textAlign: 'center' },
 });

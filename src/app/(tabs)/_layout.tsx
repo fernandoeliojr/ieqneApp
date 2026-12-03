@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Home, Images, Heart, User, MoreHorizontal, Lock } from 'lucide-react-native';
+import { Home, Calendar, Heart, User, MoreHorizontal, Lock } from 'lucide-react-native';
 import { View, StyleSheet } from 'react-native';
 import { useAuth } from '../../context/AuthContext';
 
@@ -58,9 +58,9 @@ export default function TabLayout() {
       <Tabs.Screen
         name="agenda"
         options={{
-          title: 'Eventos',
+          title: 'Agenda',
           headerShown: false,
-          tabBarIcon: ({ color, size }) => renderIcon(Images, color, size, false),
+          tabBarIcon: ({ color, size }) => renderIcon(Calendar, color, size, false),
         }}
       />
       <Tabs.Screen

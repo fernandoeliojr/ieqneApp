@@ -1,10 +1,12 @@
 import { Text, View, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert } from 'react-native';
-import { Camera, MapPin, MessageSquare, BookOpen, HandHeart, Mail, Calendar } from 'lucide-react-native';
+import { Camera, MapPin, MessageSquare, BookOpen, HandHeart, Mail, Images, Moon, Sun } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { AuthRequired } from '../../components/AuthRequired';
+import { useTheme } from '../../ThemeContext';
 
 export default function MaisScreen() {
   const router = useRouter();
+  const { mode, toggleTheme } = useTheme();
 
   const abrirInstagram = async () => {
     try {
@@ -20,7 +22,8 @@ export default function MaisScreen() {
     { title: 'Bíblia', icon: BookOpen, action: () => router.push('/mais/biblia') },
     { title: 'Pedidos de Oração', icon: HandHeart, action: () => router.push('/mais/pedidos-oracao') },
     { title: 'Contato', icon: Mail, action: () => router.push('/mais/contato') },
-    { title: 'Eventos', icon: Calendar, action: () => router.push('/(tabs)/agenda') },
+    { title: 'Eventos', icon: Images, action: () => router.push('/mais/eventos') },
+    { title: 'Modo Escuro', icon: mode === 'dark' ? Sun : Moon, action: toggleTheme },
   ];
 
   return (
