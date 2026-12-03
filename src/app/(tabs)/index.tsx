@@ -23,8 +23,22 @@ export default function HomeScreen() {
     { nome: 'Missões', slug: 'missoes', icon: Plane, cor: '#8B5CF6' },
   ];
 
+  // Filtrar eventos dos próximos 4 dias
+  const getEventosProximos4Dias = () => {
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    const em4Dias = new Date(hoje);
+    em4Dias.setDate(em4Dias.getDate() + 4);
+
+    return events.filter(evento => {
+      const dataEvento = new Date(evento.date);
+      return dataEvento >= hoje && dataEvento < em4Dias;
+    });
+  };
+
   const favoritos = events.filter(e => favoriteEventIds.includes(e.id));
-  const proximos = events;
+  const proximos = getEventosProximos4Dias();
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
