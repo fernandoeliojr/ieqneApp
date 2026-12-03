@@ -27,12 +27,12 @@ export default function TabLayout() {
       screenOptions={{
         tabBarStyle: {
           position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
+          bottom: 25,
+          left: 20,
+          right: 20,
           elevation: 0,
           backgroundColor: '#ffffff',
-          borderRadius: 0,
+          borderRadius: 15,
           height: 70,
           shadowColor: '#000',
           shadowOffset: {
@@ -41,8 +41,6 @@ export default function TabLayout() {
           },
           shadowOpacity: 0.25,
           shadowRadius: 3.5,
-          borderTopWidth: 1,
-          borderTopColor: '#E5E7EB',
         },
         tabBarShowLabel: true,
         tabBarActiveTintColor: '#5C6BC0',
