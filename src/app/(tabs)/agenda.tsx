@@ -28,10 +28,23 @@ export default function AgendaScreen() {
   const { eventId } = useLocalSearchParams<{ eventId?: string }>();
   const carouselRef = useRef<ScrollViewInstance>(null);
 
+  // Filtrar eventos a partir de hoje em diante
+  const getEventosAPartirDeHoje = () => {
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    return events.filter(evento => {
+      const dataEvento = new Date(evento.date);
+      return dataEvento >= hoje;
+    });
+  };
+
+  const eventosAtualizados = getEventosAPartirDeHoje();
+
   useEffect(() => {
     if (!eventId) return;
 
-    const selectedIndex = events.findIndex(event => event.id === eventId);
+    const selectedIndex = eventosAtualizados.findIndex(event => event.id === eventId);
     if (selectedIndex < 0) return;
 
     const timer = setTimeout(() => {
@@ -42,7 +55,7 @@ export default function AgendaScreen() {
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [eventId, events]);
+  }, [eventId, eventosAtualizados]);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
@@ -62,7 +75,7 @@ export default function AgendaScreen() {
           style={styles.carousel}
           accessibilityLabel="Carrossel de eventos da semana"
         >
-          {events.map(event => (
+          {eventosAtualizados.map(event => (
             <View key={event.id} style={styles.carouselPage}>
               <Image
                 source={{ uri: event.imageUri }}
@@ -78,14 +91,14 @@ export default function AgendaScreen() {
         </ScrollView>
 
         <View style={styles.pagination} accessibilityLabel="Posições do carrossel">
-          {events.map(event => (
+          {eventosAtualizados.map(event => (
             <View key={event.id} style={styles.paginationDot} />
           ))}
         </View>
       </View>
 
       <View style={styles.eventosLista}>
-        {events.map(event => {
+        {eventosAtualizados.map(event => {
           const isFavorite = favoriteEventIds.includes(event.id);
           const isSelected = event.id === eventId;
 
