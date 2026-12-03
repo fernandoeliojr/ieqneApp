@@ -347,6 +347,7 @@ const styles = StyleSheet.create({
   },
   eventosLista: {
     paddingHorizontal: 20,
+    marginTop: 20,
   },
   emptyText: {
     paddingVertical: 24,
