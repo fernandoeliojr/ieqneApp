@@ -1,4 +1,4 @@
-# ⛪ Church App & Admin Panel
+# ⛪ IEQNE-App (Igreja do Evangelho Quadrangular)
 
 Aplicativo móvel multiplataforma (Expo / React Native / TypeScript) e Painel Administrativo Web (React / Vite / Tailwind CSS) para gestão de igrejas, eventos, cultos recorrentes, contagem de presença ("Vou ir"), álbuns de fotos e compartilhamento via WhatsApp.
 
