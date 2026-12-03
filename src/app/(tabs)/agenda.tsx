@@ -6,13 +6,15 @@ import {
   Image,
   TouchableOpacity,
   Dimensions,
+  TextInput,
 } from 'react-native';
-import { Heart, Calendar, Clock } from 'lucide-react-native';
-import { useEffect, useRef } from 'react';
+import { Heart, Calendar, Clock, Search } from 'lucide-react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useEvents } from '../../context/EventsContext';
 import { useAuth } from '../../context/AuthContext';
+import { filterEvents } from '../../utils/eventSearch';
 
 const { width } = Dimensions.get('window');
 const CAROUSEL_WIDTH = width - 40;
@@ -26,6 +28,7 @@ export default function AgendaScreen() {
   const { events, favoriteEventIds, toggleFavorite } = useEvents();
   const { isAuthenticated } = useAuth();
   const { eventId } = useLocalSearchParams<{ eventId?: string }>();
+  const [searchQuery, setSearchQuery] = useState('');
   const carouselRef = useRef<ScrollViewInstance>(null);
 
   // Filtrar eventos a partir de hoje em diante
@@ -40,11 +43,15 @@ export default function AgendaScreen() {
   };
 
   const eventosAtualizados = getEventosAPartirDeHoje();
+  const eventosFiltrados = useMemo(
+    () => filterEvents(eventosAtualizados, searchQuery),
+    [eventosAtualizados, searchQuery]
+  );
 
   useEffect(() => {
     if (!eventId) return;
 
-    const selectedIndex = eventosAtualizados.findIndex(event => event.id === eventId);
+    const selectedIndex = eventosFiltrados.findIndex(event => event.id === eventId);
     if (selectedIndex < 0) return;
 
     const timer = setTimeout(() => {
@@ -55,13 +62,26 @@ export default function AgendaScreen() {
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [eventId, eventosAtualizados]);
+  }, [eventId, eventosFiltrados]);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       <View style={styles.header}>
         <Text style={styles.titulo}>Agenda</Text>
         <Text style={styles.subtitulo}>Acompanhe os próximos compromissos da igreja</Text>
+      </View>
+
+      <View style={styles.searchContainer}>
+        <Search size={20} color="#6B7280" />
+        <TextInput
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Buscar por evento..."
+          placeholderTextColor="#9CA3AF"
+          style={styles.searchInput}
+          accessibilityLabel="Buscar por evento"
+          returnKeyType="search"
+        />
       </View>
 
       <View style={styles.carouselWrapper}>
@@ -75,7 +95,7 @@ export default function AgendaScreen() {
           style={styles.carousel}
           accessibilityLabel="Carrossel de eventos da semana"
         >
-          {eventosAtualizados.map(event => (
+          {eventosFiltrados.map(event => (
             <View key={event.id} style={styles.carouselPage}>
               <Image
                 source={{ uri: event.imageUri }}
@@ -91,14 +111,16 @@ export default function AgendaScreen() {
         </ScrollView>
 
         <View style={styles.pagination} accessibilityLabel="Posições do carrossel">
-          {eventosAtualizados.map(event => (
+          {eventosFiltrados.map(event => (
             <View key={event.id} style={styles.paginationDot} />
           ))}
         </View>
       </View>
 
       <View style={styles.eventosLista}>
-        {eventosAtualizados.map(event => {
+        {eventosFiltrados.length === 0 ? (
+          <Text style={styles.emptyText}>Nenhum evento encontrado</Text>
+        ) : eventosFiltrados.map(event => {
           const isFavorite = favoriteEventIds.includes(event.id);
           const isSelected = event.id === eventId;
 
@@ -159,6 +181,24 @@ const styles = StyleSheet.create({
     color: '#E0E7FF',
     marginTop: 5,
   },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: 20,
+    marginTop: 16,
+    paddingHorizontal: 14,
+    minHeight: 48,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  searchInput: {
+    flex: 1,
+    marginLeft: 10,
+    color: '#1F2937',
+    fontSize: 16,
+  },
   carouselWrapper: {
     marginVertical: 20,
   },
@@ -202,6 +242,12 @@ const styles = StyleSheet.create({
   },
   eventosLista: {
     paddingHorizontal: 20,
+  },
+  emptyText: {
+    paddingVertical: 24,
+    color: '#6B7280',
+    fontSize: 16,
+    textAlign: 'center',
   },
   eventoCard: {
     flexDirection: 'row',
