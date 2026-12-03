@@ -13,7 +13,6 @@ import type { ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useEvents } from '../../context/EventsContext';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../ThemeContext';
 
 const { width } = Dimensions.get('window');
 const CAROUSEL_WIDTH = width - 40;
@@ -23,156 +22,12 @@ function formatDate(date: string) {
   return `${day}/${month}/${year}`;
 }
 
-const themeColors = {
-  light: {
-    background: '#F3F4F6',
-    surface: '#ffffff',
-    textPrimary: '#1F2937',
-    textSecondary: '#666',
-    headerBg: '#5C6BC0',
-    headerText: '#fff',
-    headerSubtitle: '#E0E7FF',
-    paginationDot: '#9FA8DA',
-    cardBorder: '#5C6BC0',
-  },
-  dark: {
-    background: '#0f172a',
-    surface: '#1e293b',
-    textPrimary: '#f1f5f9',
-    textSecondary: '#94a3b8',
-    headerBg: '#3730a3',
-    headerText: '#fff',
-    headerSubtitle: '#c7d2fe',
-    paginationDot: '#475569',
-    cardBorder: '#5C6BC0',
-  },
-} as const;
-
-function getStyles(isDark: boolean) {
-  const c = themeColors[isDark ? 'dark' : 'light'];
-  return StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: c.background,
-    },
-    contentContainer: {
-      paddingBottom: 100,
-    },
-    header: {
-      paddingTop: 60,
-      paddingHorizontal: 20,
-      paddingBottom: 20,
-      backgroundColor: c.headerBg,
-    },
-    titulo: {
-      fontSize: 28,
-      fontWeight: 'bold',
-      color: c.headerText,
-    },
-    subtitulo: {
-      fontSize: 16,
-      color: c.headerSubtitle,
-      marginTop: 5,
-    },
-    carouselWrapper: {
-      marginVertical: 20,
-    },
-    carousel: {
-      width,
-    },
-    carouselPage: {
-      width,
-      paddingHorizontal: 20,
-    },
-    bannerImagem: {
-      width: CAROUSEL_WIDTH,
-      height: 170,
-      borderRadius: 15,
-    },
-    bannerCaption: {
-      width: CAROUSEL_WIDTH,
-      marginTop: 8,
-    },
-    bannerTitle: {
-      fontSize: 16,
-      fontWeight: '600',
-      color: c.textPrimary,
-    },
-    bannerDate: {
-      fontSize: 13,
-      color: c.textSecondary,
-      marginTop: 2,
-    },
-    pagination: {
-      flexDirection: 'row',
-      justifyContent: 'center',
-      marginTop: 10,
-      gap: 6,
-    },
-    paginationDot: {
-      width: 7,
-      height: 7,
-      borderRadius: 4,
-      backgroundColor: c.paginationDot,
-    },
-    eventosLista: {
-      paddingHorizontal: 20,
-    },
-    eventoCard: {
-      flexDirection: 'row',
-      backgroundColor: c.surface,
-      borderRadius: 15,
-      padding: 15,
-      marginBottom: 15,
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 3.84,
-      elevation: 3,
-    },
-    eventoCardSelected: {
-      borderWidth: 2,
-      borderColor: c.cardBorder,
-    },
-    eventoInfo: {
-      flex: 1,
-    },
-    eventoTitulo: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: c.textPrimary,
-      marginBottom: 8,
-    },
-    eventoDetalhes: {
-      flexDirection: 'row',
-      alignItems: 'center',
-    },
-    eventoTexto: {
-      fontSize: 14,
-      color: c.textSecondary,
-      marginLeft: 5,
-    },
-    clockIcon: {
-      marginLeft: 10,
-    },
-    eventoLocal: {
-      fontSize: 13,
-      color: c.textSecondary,
-      marginTop: 6,
-    },
-  });
-}
-
 export default function AgendaScreen() {
   const { events, favoriteEventIds, toggleFavorite } = useEvents();
   const { isAuthenticated } = useAuth();
-  const { mode } = useTheme();
-  const isDark = mode === 'dark';
-  const styles = getStyles(isDark);
   const { eventId } = useLocalSearchParams<{ eventId?: string }>();
   const carouselRef = useRef<ScrollViewInstance>(null);
+
   useEffect(() => {
     if (!eventId) return;
 
@@ -266,3 +121,117 @@ export default function AgendaScreen() {
     </ScrollView>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F3F4F6',
+  },
+  contentContainer: {
+    paddingBottom: 100,
+  },
+  header: {
+    paddingTop: 60,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    backgroundColor: '#5C6BC0',
+  },
+  titulo: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    color: '#fff',
+  },
+  subtitulo: {
+    fontSize: 16,
+    color: '#E0E7FF',
+    marginTop: 5,
+  },
+  carouselWrapper: {
+    marginVertical: 20,
+  },
+  carousel: {
+    width,
+  },
+  carouselPage: {
+    width,
+    paddingHorizontal: 20,
+  },
+  bannerImagem: {
+    width: CAROUSEL_WIDTH,
+    height: 170,
+    borderRadius: 15,
+  },
+  bannerCaption: {
+    width: CAROUSEL_WIDTH,
+    marginTop: 8,
+  },
+  bannerTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#1F2937',
+  },
+  bannerDate: {
+    fontSize: 13,
+    color: '#666',
+    marginTop: 2,
+  },
+  pagination: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 10,
+    gap: 6,
+  },
+  paginationDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: '#9FA8DA',
+  },
+  eventosLista: {
+    paddingHorizontal: 20,
+  },
+  eventoCard: {
+    flexDirection: 'row',
+    backgroundColor: '#ffffff',
+    borderRadius: 15,
+    padding: 15,
+    marginBottom: 15,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 3,
+  },
+  eventoCardSelected: {
+    borderWidth: 2,
+    borderColor: '#5C6BC0',
+  },
+  eventoInfo: {
+    flex: 1,
+  },
+  eventoTitulo: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1F2937',
+    marginBottom: 8,
+  },
+  eventoDetalhes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  eventoTexto: {
+    fontSize: 14,
+    color: '#666',
+    marginLeft: 5,
+  },
+  clockIcon: {
+    marginLeft: 10,
+  },
+  eventoLocal: {
+    fontSize: 13,
+    color: '#666',
+    marginTop: 6,
+  },
+});

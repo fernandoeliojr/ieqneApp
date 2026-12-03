@@ -13,6 +13,18 @@ import {
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
 import { Lock, Mail } from 'lucide-react-native';
+import { validateEmail, validatePassword } from '../../utils/validation';
+
+function getAuthErrorMessage(error: Error) {
+  const messages: Record<string, string> = {
+    'Invalid login credentials': 'Email ou senha inválidos. Verifique seus dados e tente novamente.',
+    'Email not confirmed': 'Confirme seu email antes de entrar na conta.',
+    'User already registered': 'Este email já está cadastrado. Tente entrar na sua conta.',
+    'Password should be at least 6 characters': 'A senha deve ter pelo menos 6 caracteres.',
+  };
+
+  return messages[error.message] ?? error.message;
+}
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -28,20 +40,30 @@ export default function LoginScreen() {
       return;
     }
 
+    if (!validateEmail(email)) {
+      Alert.alert('Erro', 'Digite um email válido');
+      return;
+    }
+
+    if (!validatePassword(password)) {
+      Alert.alert('Erro', 'A senha deve ter pelo menos 6 caracteres');
+      return;
+    }
+
     setLoading(true);
     const { error } = isSignUp ? await signUp(email, password) : await signIn(email, password);
     setLoading(false);
 
     if (error) {
-      Alert.alert('Erro', error.message);
+      Alert.alert('Erro', getAuthErrorMessage(error));
       return;
     }
 
     if (isSignUp) {
       Alert.alert(
         'Sucesso',
-        'Conta criada! Verifique seu email para confirmar o cadastro.',
-        [{ text: 'OK', onPress: () => setIsSignUp(false) }]
+        'Cadastro realizado com sucesso! Faça o login para acessar sua conta.',
+        [{ text: 'Entrar', onPress: () => setIsSignUp(false) }]
       );
     } else {
       router.replace('/(tabs)');
