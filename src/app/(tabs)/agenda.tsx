@@ -9,7 +9,7 @@ import {
   TextInput,
 } from 'react-native';
 import * as Linking from 'expo-linking';
-import { Heart, Calendar, Clock, Search, X, Share2 } from 'lucide-react-native';
+import { Heart, Calendar, Clock, Search, X, Share2, ThumbsUp } from 'lucide-react-native';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ScrollViewInstance } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -34,7 +34,13 @@ function shareEventOnWhatsApp(event: { title: string; date: string; time: string
 }
 
 export default function AgendaScreen() {
-  const { events, favoriteEventIds, toggleFavorite } = useEvents();
+  const {
+    events,
+    favoriteEventIds,
+    attendanceSummaries,
+    toggleFavorite,
+    toggleAttendance,
+  } = useEvents();
   const { isAuthenticated } = useAuth();
   const { eventId } = useLocalSearchParams<{ eventId?: string }>();
   const [searchQuery, setSearchQuery] = useState('');
@@ -214,6 +220,10 @@ export default function AgendaScreen() {
           <Text style={styles.emptyText}>Nenhum evento encontrado</Text>
         ) : eventosFiltrados.map(event => {
           const isFavorite = favoriteEventIds.includes(event.id);
+          const attendance = attendanceSummaries[event.id] ?? {
+            count: 0,
+            userAttending: false,
+          };
           const isSelected = event.id === eventId;
 
           return (
@@ -227,6 +237,23 @@ export default function AgendaScreen() {
                   <Text style={styles.eventoTexto}>{event.time}</Text>
                 </View>
                 <Text style={styles.eventoLocal}>{event.location}</Text>
+                {isAuthenticated && (
+                  <TouchableOpacity
+                    style={styles.attendanceButton}
+                    onPress={() => void toggleAttendance(event.id)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${attendance.userAttending ? 'Não vou mais' : 'Vou ir'}: ${event.title}. ${attendance.count} ${attendance.count === 1 ? 'pessoa' : 'pessoas'} confirmadas`}
+                  >
+                    <ThumbsUp
+                      size={16}
+                      color={attendance.userAttending ? '#FFFFFF' : '#5C6BC0'}
+                      fill={attendance.userAttending ? '#5C6BC0' : 'transparent'}
+                    />
+                    <Text style={[styles.attendanceText, attendance.userAttending && styles.attendanceTextActive]}>
+                      {attendance.userAttending ? 'Vou ir' : 'Vou ir'} · {attendance.count}
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
               <View style={styles.eventoActions}>
                 <TouchableOpacity
@@ -444,6 +471,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     alignItems: 'center',
+  },
+  attendanceButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    marginTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#5C6BC0',
+  },
+  attendanceText: {
+    marginLeft: 6,
+    color: '#5C6BC0',
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  attendanceTextActive: {
+    color: '#FFFFFF',
   },
   eventoTitulo: {
     fontSize: 18,

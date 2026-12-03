@@ -1,4 +1,11 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { useAuth } from './AuthContext';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import {
+  buildAttendanceSummaries,
+  toggleAttendanceState,
+  type AttendanceSummaries,
+} from '../utils/attendanceUtils';
 
 export type ChurchEvent = {
   id: string;
@@ -22,7 +29,9 @@ type EventsContextType = {
   events: ChurchEvent[];
   albums: ChurchAlbum[];
   favoriteEventIds: string[];
+  attendanceSummaries: AttendanceSummaries;
   toggleFavorite: (eventId: string) => void;
+  toggleAttendance: (eventId: string) => Promise<void>;
   getEvent: (eventId: string) => ChurchEvent | undefined;
 };
 
@@ -143,7 +152,39 @@ const DEMO_EVENTS: ChurchEvent[] = [
 ];
 
 export function EventsProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const [favoriteEventIds, setFavoriteEventIds] = useState<string[]>([]);
+  const [attendanceSummaries, setAttendanceSummaries] = useState<AttendanceSummaries>({});
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAttendance() {
+      if (!user || !isSupabaseConfigured) {
+        setAttendanceSummaries({});
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('attendees')
+        .select('event_id, user_id, attending');
+
+      if (cancelled) return;
+
+      if (error) {
+        console.warn('Não foi possível carregar as presenças', error.message);
+        return;
+      }
+
+      setAttendanceSummaries(buildAttendanceSummaries(data ?? [], user.id));
+    }
+
+    void loadAttendance();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   // Eventos ordenados por data e hora
   const events = [...DEMO_EVENTS].sort((a, b) => {
@@ -160,6 +201,32 @@ export function EventsProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  const toggleAttendance = async (eventId: string) => {
+    if (!user || !isSupabaseConfigured) return;
+
+    const previousSummary = attendanceSummaries[eventId] ?? {
+      count: 0,
+      userAttending: false,
+    };
+    const nextSummary = toggleAttendanceState(previousSummary);
+
+    setAttendanceSummaries(prev => ({ ...prev, [eventId]: nextSummary }));
+
+    const { error } = await supabase.from('attendees').upsert(
+      {
+        event_id: eventId,
+        user_id: user.id,
+        attending: nextSummary.userAttending,
+      },
+      { onConflict: 'event_id,user_id' }
+    );
+
+    if (error) {
+      setAttendanceSummaries(prev => ({ ...prev, [eventId]: previousSummary }));
+      console.warn('Não foi possível atualizar a presença', error.message);
+    }
+  };
+
   const getEvent = (eventId: string) => {
     return events.find(event => event.id === eventId);
   };
@@ -167,7 +234,17 @@ export function EventsProvider({ children }: { children: ReactNode }) {
   const albums = [...DEMO_ALBUMS].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <EventsContext.Provider value={{ events, albums, favoriteEventIds, toggleFavorite, getEvent }}>
+    <EventsContext.Provider
+      value={{
+        events,
+        albums,
+        favoriteEventIds,
+        attendanceSummaries,
+        toggleFavorite,
+        toggleAttendance,
+        getEvent,
+      }}
+    >
       {children}
     </EventsContext.Provider>
   );
