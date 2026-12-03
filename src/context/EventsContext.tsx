@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { Alert } from 'react-native';
 import { useAuth } from './AuthContext';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
@@ -6,6 +7,7 @@ import {
   toggleAttendanceState,
   type AttendanceSummaries,
 } from '../utils/attendanceUtils';
+import { createFavoriteReminderMessage } from '../utils/favoriteReminder';
 
 export type ChurchEvent = {
   id: string;
@@ -194,11 +196,18 @@ export function EventsProvider({ children }: { children: ReactNode }) {
   });
 
   const toggleFavorite = (eventId: string) => {
+    const event = events.find(item => item.id === eventId);
+    const isFavorite = favoriteEventIds.includes(eventId);
+
     setFavoriteEventIds(prev =>
       prev.includes(eventId)
         ? prev.filter(id => id !== eventId)
         : [...prev, eventId]
     );
+
+    if (!isFavorite && event) {
+      Alert.alert('Lembrete ativado', createFavoriteReminderMessage(event.title));
+    }
   };
 
   const toggleAttendance = async (eventId: string) => {
