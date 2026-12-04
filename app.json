@@ -1,10 +1,15 @@
 {
   "expo": {
     "name": "IEQ Sede-NE",
-    "slug": "ieq-sedene",
+    "slug": "church-app",
     "scheme": "churchapp",
     "version": "1.0.0",
     "orientation": "portrait",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
