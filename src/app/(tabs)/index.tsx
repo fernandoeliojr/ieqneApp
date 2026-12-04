@@ -65,7 +65,13 @@ export default function HomeScreen() {
             <TouchableOpacity
               key={index}
               style={styles.grupoItem}
-              onPress={() => router.push(`/grupos/${grupo.slug}`)}
+              onPress={() => {
+                if (!isAuthenticated) {
+                  router.push('/auth/login');
+                } else {
+                  router.push(`/grupos/${grupo.slug}`);
+                }
+              }}
               accessibilityRole="button"
               accessibilityLabel={`Abrir grupo ${grupo.nome}`}
             >

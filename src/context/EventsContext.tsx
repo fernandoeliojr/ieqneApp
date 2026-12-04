@@ -160,24 +160,6 @@ const DEMO_ALBUMS: ChurchAlbum[] = [
 
 const DEMO_EVENTS: ChurchEvent[] = [
   {
-    id: 'culto-celebracao-manha',
-    title: 'Culto de Celebração (Manhã)',
-    date: '2026-12-06', // Domingo
-    time: '09:00',
-    description: 'Culto de louvor e adoração',
-    imageUri: `${IMG_BASE}/1511671782682-948830132172?auto=format&fit=crop&w=900&q=80`,
-    location: 'Templo Principal',
-  },
-  {
-    id: 'culto-celebracao-noite',
-    title: 'Culto de Celebração (Noite)',
-    date: '2026-12-06', // Domingo
-    time: '18:30',
-    description: 'Culto de louvor e adoração',
-    imageUri: `${IMG_BASE}/1508392949669-72f5339d10e8?auto=format&fit=crop&w=900&q=80`,
-    location: 'Templo Principal',
-  },
-  {
     id: 'ebd',
     title: 'Escola Bíblica Dominical',
     date: '2026-12-06', // Domingo
@@ -185,6 +167,24 @@ const DEMO_EVENTS: ChurchEvent[] = [
     description: 'Estudo da palavra',
     imageUri: `${IMG_BASE}/1490914439169-c6158223d06e?auto=format&fit=crop&w=900&q=80`,
     location: 'Salas de aula',
+  },
+  {
+    id: 'culto-familia-manha',
+    title: 'Culto da Família',
+    date: '2026-12-06', // Domingo
+    time: '09:15',
+    description: 'Culto de louvor, adoração e palavra',
+    imageUri: `${IMG_BASE}/1511671782682-948830132172?auto=format&fit=crop&w=900&q=80`,
+    location: 'Templo Principal',
+  },
+  {
+    id: 'culto-familia-noite',
+    title: 'Culto da Família',
+    date: '2026-12-06', // Domingo
+    time: '18:30',
+    description: 'Culto de louvor, adoração e palavra',
+    imageUri: `${IMG_BASE}/1508392949669-72f5339d10e8?auto=format&fit=crop&w=900&q=80`,
+    location: 'Templo Principal',
   },
   {
     id: 'reuniao-oracao',
