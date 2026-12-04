@@ -5,15 +5,15 @@ import { useState } from 'react';
 import { useEvents } from '../../context/EventsContext';
 import { useAuth } from '../../context/AuthContext';
 
-const { width } = Dimensions.get('window');
-const CARD_WIDTH = width - 40;
-
 export default function HomeScreen() {
   const router = useRouter();
   const [agendaExpanded, setAgendaExpanded] = useState(true);
   const [proximosExpanded, setProximosExpanded] = useState(true);
   const { events, favoriteEventIds } = useEvents();
   const { isAuthenticated } = useAuth();
+
+  // Usar porcentagem para responsividade
+  const CARD_WIDTH = '48%';
 
   const grupos = [
     { nome: 'Homens', slug: 'homens', icon: Users, cor: '#3B82F6' },

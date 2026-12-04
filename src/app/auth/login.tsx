@@ -35,20 +35,22 @@ export default function LoginScreen() {
   const router = useRouter();
 
   const handleSubmit = async () => {
-    if (!email || !password) {
-      Alert.alert('Erro', 'Preencha todos os campos');
+    // Verifica se os campos estão vazios antes de qualquer outra validação
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Erro', 'Por favor, preencha o email e a senha.');
       return;
     }
 
     if (!validateEmail(email)) {
-      Alert.alert('Erro', 'Digite um email válido');
+      Alert.alert('Erro', 'Digite um email válido (ex: seu@email.com).');
       return;
     }
 
     if (!validatePassword(password)) {
-      Alert.alert('Erro', 'A senha deve ter pelo menos 6 caracteres');
+      Alert.alert('Erro', 'A senha deve ter pelo menos 6 caracteres.');
       return;
     }
+
 
     setLoading(true);
     const { error } = isSignUp ? await signUp(email, password) : await signIn(email, password);
