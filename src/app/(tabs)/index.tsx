@@ -13,7 +13,7 @@ export default function HomeScreen() {
   const { isAuthenticated } = useAuth();
 
   // Usar porcentagem para responsividade
-  const CARD_WIDTH = '48%';
+  const CARD_WIDTH = '100%';
 
   const grupos = [
     { nome: 'Homens', slug: 'homens', icon: Users, cor: '#3B82F6' },

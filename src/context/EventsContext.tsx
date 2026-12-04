@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from './AuthContext';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import {
@@ -217,6 +218,34 @@ const DEFAULT_EVENTS: ChurchEvent[] = [
 export function EventsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [favoriteEventIds, setFavoriteEventIds] = useState<string[]>([]);
+
+  // Carregar favoritos do AsyncStorage ao iniciar
+  useEffect(() => {
+    const loadFavorites = async () => {
+      try {
+        const savedFavorites = await AsyncStorage.getItem('favoriteEventIds');
+        if (savedFavorites) {
+          setFavoriteEventIds(JSON.parse(savedFavorites));
+        }
+      } catch (error) {
+        console.error('Erro ao carregar favoritos:', error);
+      }
+    };
+    loadFavorites();
+  }, []);
+
+  // Salvar favoritos no AsyncStorage sempre que mudar
+  useEffect(() => {
+    const saveFavorites = async () => {
+      try {
+        await AsyncStorage.setItem('favoriteEventIds', JSON.stringify(favoriteEventIds));
+      } catch (error) {
+        console.error('Erro ao salvar favoritos:', error);
+      }
+    };
+    saveFavorites();
+  }, [favoriteEventIds]);
+
   const [attendanceSummaries, setAttendanceSummaries] = useState<AttendanceSummaries>({});
   const [eventsData, setEventsData] = useState<ChurchEvent[]>(DEFAULT_EVENTS);
   const [albumsData, setAlbumsData] = useState<ChurchAlbum[]>(DEMO_ALBUMS);

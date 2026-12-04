@@ -164,12 +164,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     maxHeight: '86%',
     padding: 20,
+    flex: 1, // Ensure modal takes available space
   },
   modalHeader: { alignItems: 'flex-start', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 },
   modalHeaderText: { flex: 1, paddingRight: 12 },
   modalTitle: { color: '#1F2937', fontSize: 20, fontWeight: '700' },
   modalDate: { color: '#6B7280', fontSize: 13, marginTop: 4 },
-  photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingBottom: 40 }, // Added paddingBottom
   photoContainer: {
     position: 'relative',
     width: (width - 50) / 2,
