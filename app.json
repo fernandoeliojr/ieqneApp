@@ -11,6 +11,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.fernandoeliojr.churchapp",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -25,6 +26,20 @@
     "plugins": [
       "expo-router",
       "expo-sharing"
-    ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "e0787568-ff47-4564-ae3f-31565de00343"
+      }
+    },
+    "owner": "fernandoeliojr",
+    "cli": {
+      "appVersionSource": "remote"
+    }
   }
 }
