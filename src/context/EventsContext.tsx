@@ -66,7 +66,7 @@ function generateRecurringServices(year: number, month: number): ChurchEvent[] {
         },
         {
           id: `culto-familia-manha-${dateStr}`,
-          title: 'Culto da Família',
+          title: 'Culto da Família (Manhã)',
           date: dateStr,
           time: '09:15',
           description: 'Culto de louvor, adoração e palavra',
@@ -75,7 +75,7 @@ function generateRecurringServices(year: number, month: number): ChurchEvent[] {
         },
         {
           id: `culto-familia-noite-${dateStr}`,
-          title: 'Culto da Família',
+          title: 'Culto da Família (Noite)',
           date: dateStr,
           time: '18:30',
           description: 'Culto de louvor, adoração e palavra',
@@ -84,11 +84,11 @@ function generateRecurringServices(year: number, month: number): ChurchEvent[] {
         }
       );
     } else if (dayOfWeek === 3) {
-      // Quarta-feira: Culto às 15:00 e às 19:30
+      // Quarta-feira: Culto de Oração às 15:00 e às 19:30
       events.push(
         {
           id: `culto-quarta-15-${dateStr}`,
-          title: 'Culto',
+          title: 'Culto de Oração',
           date: dateStr,
           time: '15:00',
           description: 'Culto de edificação e oração',
@@ -97,7 +97,7 @@ function generateRecurringServices(year: number, month: number): ChurchEvent[] {
         },
         {
           id: `culto-quarta-1930-${dateStr}`,
-          title: 'Culto',
+          title: 'Culto de Oração',
           date: dateStr,
           time: '19:30',
           description: 'Culto de edificação e oração',
@@ -106,10 +106,10 @@ function generateRecurringServices(year: number, month: number): ChurchEvent[] {
         }
       );
     } else if (dayOfWeek === 5) {
-      // Sexta-feira: Culto a noite às 19:30
+      // Sexta-feira: Culto de Libertação às 19:30
       events.push({
         id: `culto-sexta-${dateStr}`,
-        title: 'Culto a Noite',
+        title: 'Culto de Libertação',
         date: dateStr,
         time: '19:30',
         description: 'Culto especial de oração e comunhão',
@@ -159,33 +159,6 @@ const DEMO_ALBUMS: ChurchAlbum[] = [
 ];
 
 const DEMO_EVENTS: ChurchEvent[] = [
-  {
-    id: 'ebd',
-    title: 'Escola Bíblica Dominical',
-    date: '2026-12-06', // Domingo
-    time: '08:00',
-    description: 'Estudo da palavra',
-    imageUri: `${IMG_BASE}/1490914439169-c6158223d06e?auto=format&fit=crop&w=900&q=80`,
-    location: 'Salas de aula',
-  },
-  {
-    id: 'culto-familia-manha',
-    title: 'Culto da Família',
-    date: '2026-12-06', // Domingo
-    time: '09:15',
-    description: 'Culto de louvor, adoração e palavra',
-    imageUri: `${IMG_BASE}/1511671782682-948830132172?auto=format&fit=crop&w=900&q=80`,
-    location: 'Templo Principal',
-  },
-  {
-    id: 'culto-familia-noite',
-    title: 'Culto da Família',
-    date: '2026-12-06', // Domingo
-    time: '18:30',
-    description: 'Culto de louvor, adoração e palavra',
-    imageUri: `${IMG_BASE}/1508392949669-72f5339d10e8?auto=format&fit=crop&w=900&q=80`,
-    location: 'Templo Principal',
-  },
   {
     id: 'reuniao-oracao',
     title: 'Culto de Oração',
