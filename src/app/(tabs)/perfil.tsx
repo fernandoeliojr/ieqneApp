@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import * as ImagePicker from 'expo-image-picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   Alert,
   Image,
@@ -17,12 +18,35 @@ import { useAuth } from '../../context/AuthContext';
 
 export default function PerfilScreen() {
   const router = useRouter();
-  const { signOut } = useAuth();
-  const [nome, setNome] = useState('Fernando Elio');
-  const [email, setEmail] = useState('fernando@email.com');
-  const [celular, setCelular] = useState('(32) 99999-9999');
+  const { user, signOut } = useAuth();
+  const [nome, setNome] = useState('');
+  const [email, setEmail] = useState(user?.email || '');
+  const [celular, setCelular] = useState('');
   const [sexo, setSexo] = useState('Masculino');
   const [image, setImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadLocalProfile();
+  }, [user]);
+
+  const loadLocalProfile = async () => {
+    try {
+      if (!user) return;
+      const savedProfile = await AsyncStorage.getItem(`user_profile_${user.id}`);
+      if (savedProfile) {
+        const parsed = JSON.parse(savedProfile);
+        setNome(parsed.nome || '');
+        setEmail(parsed.email || user.email || '');
+        setCelular(parsed.celular || '');
+        setSexo(parsed.sexo || 'Masculino');
+        setImage(parsed.image || null);
+      } else {
+        setEmail(user.email || '');
+      }
+    } catch (error) {
+      console.error('Erro ao carregar perfil:', error);
+    }
+  };
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -43,12 +67,20 @@ export default function PerfilScreen() {
     }
   };
 
-  const savePerfil = () => {
+  const savePerfil = async () => {
     if (!nome.trim()) {
       Alert.alert('Nome obrigatório', 'Informe seu nome para salvar o perfil.');
       return;
     }
-    Alert.alert('Sucesso', 'Perfil atualizado!');
+
+    try {
+      if (!user) return;
+      const perfil = { nome, email, celular, sexo, image };
+      await AsyncStorage.setItem(`user_profile_${user.id}`, JSON.stringify(perfil));
+      Alert.alert('Sucesso', 'Perfil salvo no seu dispositivo!');
+    } catch (error) {
+      Alert.alert('Erro', 'Não foi possível salvar os dados localmente.');
+    }
   };
 
   const handleSignOut = async () => {
@@ -70,7 +102,7 @@ export default function PerfilScreen() {
             {image ? (
               <Image source={{ uri: image }} style={styles.avatarImage} />
             ) : (
-              <Text style={styles.avatarText}>{nome.charAt(0).toUpperCase()}</Text>
+              <Text style={styles.avatarText}>{nome ? nome.charAt(0).toUpperCase() : 'U'}</Text>
             )}
           </View>
           <View style={styles.cameraIcon}>
@@ -155,7 +187,7 @@ const styles = StyleSheet.create({
   inputGroup: { marginBottom: 16 },
   label: { color: '#4B5563', fontSize: 13, fontWeight: '600', marginBottom: 7 },
   inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 12, paddingHorizontal: 14 },
-  input: { flex: 1, color: '#1F2937', fontSize: 16, paddingVertical: 13, marginLeft: 10 },
+  input: { flex: 1, color: '#1F2937', paddingVertical: 13, marginLeft: 10 },
   sexRow: { flexDirection: 'row', gap: 8 },
   sexOption: { flex: 1, borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, paddingVertical: 11, alignItems: 'center' },
   sexOptionSelected: { backgroundColor: '#5C6BC0', borderColor: '#5C6BC0' },
