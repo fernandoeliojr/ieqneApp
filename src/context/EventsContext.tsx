@@ -219,32 +219,39 @@ export function EventsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const [favoriteEventIds, setFavoriteEventIds] = useState<string[]>([]);
 
-  // Carregar favoritos do AsyncStorage ao iniciar
+  // Carregar favoritos do AsyncStorage ao iniciar ou quando o usuário mudar
   useEffect(() => {
     const loadFavorites = async () => {
       try {
-        const savedFavorites = await AsyncStorage.getItem('favoriteEventIds');
+        if (!user) {
+          setFavoriteEventIds([]);
+          return;
+        }
+        const savedFavorites = await AsyncStorage.getItem(`favoriteEventIds_${user.id}`);
         if (savedFavorites) {
           setFavoriteEventIds(JSON.parse(savedFavorites));
+        } else {
+          setFavoriteEventIds([]);
         }
       } catch (error) {
         console.error('Erro ao carregar favoritos:', error);
       }
     };
     loadFavorites();
-  }, []);
+  }, [user]);
 
-  // Salvar favoritos no AsyncStorage sempre que mudar
+  // Salvar favoritos no AsyncStorage sempre que mudar (vinculado ao usuário)
   useEffect(() => {
     const saveFavorites = async () => {
       try {
-        await AsyncStorage.setItem('favoriteEventIds', JSON.stringify(favoriteEventIds));
+        if (!user) return;
+        await AsyncStorage.setItem(`favoriteEventIds_${user.id}`, JSON.stringify(favoriteEventIds));
       } catch (error) {
         console.error('Erro ao salvar favoritos:', error);
       }
     };
     saveFavorites();
-  }, [favoriteEventIds]);
+  }, [favoriteEventIds, user]);
 
   const [attendanceSummaries, setAttendanceSummaries] = useState<AttendanceSummaries>({});
   const [eventsData, setEventsData] = useState<ChurchEvent[]>(DEFAULT_EVENTS);
