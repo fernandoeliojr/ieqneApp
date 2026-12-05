@@ -1,15 +1,10 @@
 {
   "expo": {
     "name": "IEQ Sede-NE",
-    "slug": "church-app",
+    "slug": "ieq",
     "scheme": "churchapp",
     "version": "1.0.1",
     "orientation": "portrait",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
-    },
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -30,7 +25,15 @@
     },
     "plugins": [
       "expo-router",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "backgroundColor": "#ffffff",
+          "imageWidth": 200
+        }
+      ]
     ],
     "extra": {
       "router": {
@@ -39,12 +42,9 @@
         }
       },
       "eas": {
-        "projectId": "e0787568-ff47-4564-ae3f-31565de00343"
+        "projectId": "e697eb2c-213f-47d0-9b4d-d425f7960c63"
       }
     },
-    "owner": "fernandoeliojr",
-    "cli": {
-      "appVersionSource": "remote"
-    }
+    "owner": "fernandoeliojrr"
   }
 }
