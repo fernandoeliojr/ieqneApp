@@ -25,10 +25,6 @@ export default function PerfilScreen() {
   const [sexo, setSexo] = useState('Masculino');
   const [image, setImage] = useState<string | null>(null);
 
-  useEffect(() => {
-    loadLocalProfile();
-  }, [user]);
-
   const loadLocalProfile = async () => {
     try {
       if (!user) return;
@@ -47,6 +43,10 @@ export default function PerfilScreen() {
       console.error('Erro ao carregar perfil:', error);
     }
   };
+
+  useEffect(() => {
+    loadLocalProfile();
+  }, [user]);
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -85,7 +85,6 @@ export default function PerfilScreen() {
 
   const handleSignOut = async () => {
     await signOut();
-    router.replace('/');
   };
 
   return (
