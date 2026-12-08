@@ -1,8 +1,18 @@
+import { useEffect } from 'react';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { EventsProvider } from '../context/EventsContext';
 import { AuthProvider } from '../context/AuthContext';
 
+// Keep the splash screen visible while we fetch resources
+SplashScreen.preventAutoHideAsync();
+
 export default function RootLayout() {
+  useEffect(() => {
+    // Hide the splash screen as soon as the app is ready
+    SplashScreen.hideAsync();
+  }, []);
+
   return (
     <AuthProvider>
       <EventsProvider>
