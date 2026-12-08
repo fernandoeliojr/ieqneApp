@@ -41,3 +41,7 @@ yarn-error.*
 /android
 
 .vercel
+
+# Claude Code & local dev configs
+.claude/
+.superpowers/
