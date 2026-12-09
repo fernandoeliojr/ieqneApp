@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useTransition } from 'react';
+import DevocionaisAdmin from './DevocionaisAdmin';
 import { supabase, isSupabaseConfigured } from './supabase';
 import { compressAndResizeImage } from './imageUtils';
 import {
@@ -46,7 +47,7 @@ export default function App() {
     group: 'Todos',
   });
 
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'events' | 'attendees' | 'albums'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'events' | 'attendees' | 'albums' | 'devocionais'>('dashboard');
   const [, startTransition] = useTransition();
 
   useEffect(() => {
@@ -369,6 +370,16 @@ export default function App() {
           >
             📸 Álbum de Fotos
           </button>
+          <button
+            onClick={() => startTransition(() => setActiveTab('devocionais'))}
+            className={`w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              activeTab === 'devocionais'
+                ? 'bg-indigo-600 text-white'
+                : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            📖 Devocionais
+          </button>
         </nav>
 
         <div className="p-4 border-t border-slate-800">
@@ -389,6 +400,7 @@ export default function App() {
             {activeTab === 'events' && 'Gerenciamento de Eventos'}
             {activeTab === 'attendees' && 'Resumo de Presenças'}
             {activeTab === 'albums' && 'Álbum de Fotos dos Eventos'}
+            {activeTab === 'devocionais' && 'Gestão de Devocionais'}
           </h1>
           <button
             onClick={() => void loadAdminData()}
@@ -653,6 +665,8 @@ export default function App() {
               )}
             </div>
           )}
+
+          {activeTab === 'devocionais' && <DevocionaisAdmin />}
         </div>
       </main>
 

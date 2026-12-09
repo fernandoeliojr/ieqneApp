@@ -18,6 +18,7 @@ export default function MaisScreen() {
     { title: 'Endereço', icon: MapPin, action: () => router.push('/mais/endereco') },
     { title: 'Testemunho', icon: MessageSquare, action: () => router.push('/mais/testemunho') },
     { title: 'Bíblia', icon: BookOpen, action: () => router.push('/mais/biblia') },
+    { title: 'Devocionais', icon: BookOpen, action: () => router.push('/mais/devocional') },
     { title: 'Pedidos de Oração', icon: HandHeart, action: () => router.push('/mais/pedidos-oracao') },
     { title: 'Contato', icon: Mail, action: () => router.push('/mais/contato') },
     { title: 'Eventos', icon: Images, action: () => router.push('/mais/eventos') },
