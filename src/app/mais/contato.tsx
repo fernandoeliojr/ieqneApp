@@ -1,4 +1,4 @@
-import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Text } from 'react-native';
+import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Text, Linking } from 'react-native';
 import { useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 
@@ -11,7 +11,8 @@ export default function ContatoScreen() {
       Alert.alert('Erro', 'Preencha o assunto e a mensagem.');
       return;
     }
-    Alert.alert('Sucesso', 'Mensagem enviada com sucesso!');
+    const fullMessage = `Assunto: ${assunto}\n\n${mensagem}`;
+    Linking.openURL(`https://wa.me/5532999404714?text=${encodeURIComponent(fullMessage)}`);
     setAssunto('');
     setMensagem('');
   };

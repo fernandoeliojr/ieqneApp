@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Image, ActivityIndicator } from 'react-native';
 import { PageHeader } from '../../components/PageHeader';
 import { supabase } from '../../lib/supabase';
 
@@ -16,23 +16,25 @@ export default function DevocionalScreen() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchDevocionais();
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase
+        .from('devocionais')
+        .select('*')
+        .order('data', { ascending: false });
+
+      if (cancelled) return;
+      if (error) {
+        console.error('Erro ao buscar devocionais:', error);
+      } else {
+        setDevocionais(data || []);
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
-
-  async function fetchDevocionais() {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('devocionais')
-      .select('*')
-      .order('data', { ascending: false });
-
-    if (error) {
-      console.error('Erro ao buscar devocionais:', error);
-    } else {
-      setDevocionais(data || []);
-    }
-    setLoading(false);
-  }
 
   const renderItem = ({ item }: { item: Devocional }) => (
     <View style={styles.card}>

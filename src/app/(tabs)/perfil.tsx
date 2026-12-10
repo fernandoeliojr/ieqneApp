@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { TextInputMask } from 'react-native-masked-text';
 import { Camera, LogOut, Mail, Phone, User } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { AuthRequired } from '../../components/AuthRequired';
@@ -25,10 +26,12 @@ export default function PerfilScreen() {
   const [sexo, setSexo] = useState('Masculino');
   const [image, setImage] = useState<string | null>(null);
 
-  const loadLocalProfile = async () => {
-    try {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
       if (!user) return;
       const savedProfile = await AsyncStorage.getItem(`user_profile_${user.id}`);
+      if (cancelled) return;
       if (savedProfile) {
         const parsed = JSON.parse(savedProfile);
         setNome(parsed.nome || '');
@@ -39,13 +42,10 @@ export default function PerfilScreen() {
       } else {
         setEmail(user.email || '');
       }
-    } catch (error) {
-      console.error('Erro ao carregar perfil:', error);
-    }
-  };
-
-  useEffect(() => {
-    loadLocalProfile();
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [user]);
 
   const pickImage = async () => {
@@ -135,7 +135,7 @@ export default function PerfilScreen() {
           <Text style={styles.label}>Celular</Text>
           <View style={styles.inputContainer}>
             <Phone size={19} color="#5C6BC0" />
-            <TextInput style={styles.input} value={celular} onChangeText={setCelular} keyboardType="phone-pad" placeholder="(00) 00000-0000" />
+            <TextInputMask type={'cel-phone'} options={{maskType: 'BRL', withDDD: true, dddMask: '(99) '}} style={styles.input} value={celular} onChangeText={setCelular} keyboardType="phone-pad" placeholder="(00) 00000-0000" />
           </View>
         </View>
 

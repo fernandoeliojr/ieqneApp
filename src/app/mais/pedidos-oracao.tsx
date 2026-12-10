@@ -1,6 +1,7 @@
-import { Text, View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Switch } from 'react-native';
+import { Text, View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Switch, Linking } from 'react-native';
 import { useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
+import { TextInputMask } from 'react-native-masked-text';
 
 const AREAS = ['Área Espiritual', 'Casamento', 'Família', 'Saúde', 'Trabalho', 'Vida Financeira', 'Vida Ministerial', 'Outros'];
 
@@ -15,7 +16,8 @@ export default function PedidosOracaoScreen() {
       Alert.alert('Erro', permitirContato ? 'Preencha o pedido e o número de celular.' : 'Preencha o pedido de oração.');
       return;
     }
-    Alert.alert('Sucesso', `Pedido enviado para ${area}.`);
+    const fullMessage = `Pedido de Oração: ${pedido}\nÁrea: ${area}\nTelefone: ${telefone || 'Não informado'}`;
+    Linking.openURL(`https://wa.me/5532999404714?text=${encodeURIComponent(fullMessage)}`);
     setPedido('');
     setTelefone('');
     setPermitirContato(false);
@@ -38,7 +40,7 @@ export default function PedidosOracaoScreen() {
           <Text style={styles.switchText}>Permitir contato via WhatsApp</Text>
           <Switch value={permitirContato} onValueChange={setPermitirContato} trackColor={{ true: '#9FA8DA' }} thumbColor="#5C6BC0" />
         </View>
-        {permitirContato && <TextInput style={styles.input} placeholder="Número do celular" value={telefone} onChangeText={setTelefone} keyboardType="phone-pad" />}
+        {permitirContato && <TextInputMask type={'cel-phone'} options={{maskType: 'BRL', withDDD: true, dddMask: '(99) '}} style={styles.input} placeholder="Número do celular" value={telefone} onChangeText={setTelefone} keyboardType="phone-pad" />}
         <TouchableOpacity style={styles.botao} onPress={handleSubmit}>
           <Text style={styles.botaoTexto}>Enviar pedido</Text>
         </TouchableOpacity>

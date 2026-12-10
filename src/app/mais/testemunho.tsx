@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { PageHeader } from '../../components/PageHeader';
 
 export default function TestemunhoScreen() {
@@ -11,7 +11,8 @@ export default function TestemunhoScreen() {
       Alert.alert('Erro', 'Por favor, preencha todos os campos.');
       return;
     }
-    Alert.alert('Sucesso', 'Testemunho enviado com sucesso!');
+    const fullMessage = `Testemunho de ${nome}:\n\n${texto}`;
+    Linking.openURL(`https://wa.me/5532999404714?text=${encodeURIComponent(fullMessage)}`);
     setNome('');
     setTexto('');
   };

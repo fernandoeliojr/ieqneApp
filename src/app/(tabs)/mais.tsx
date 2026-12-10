@@ -1,5 +1,5 @@
 import { Text, View, StyleSheet, ScrollView, TouchableOpacity, Linking, Alert } from 'react-native';
-import { Camera, MapPin, MessageSquare, BookOpen, HandHeart, Mail, Images } from 'lucide-react-native';
+import { Camera, MapPin, MessageSquare, BookOpen, HandHeart, Mail } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { AuthRequired } from '../../components/AuthRequired';
 
@@ -21,7 +21,6 @@ export default function MaisScreen() {
     { title: 'Devocionais', icon: BookOpen, action: () => router.push('/mais/devocional') },
     { title: 'Pedidos de Oração', icon: HandHeart, action: () => router.push('/mais/pedidos-oracao') },
     { title: 'Contato', icon: Mail, action: () => router.push('/mais/contato') },
-    { title: 'Eventos', icon: Images, action: () => router.push('/mais/eventos') },
   ];
 
   return (
