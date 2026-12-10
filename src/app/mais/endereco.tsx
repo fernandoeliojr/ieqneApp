@@ -15,15 +15,18 @@ export default function EnderecoScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader title="Endereço" subtitle="Localização da nossa igreja." />
+      <PageHeader title="Endereço" />
       <View style={styles.container}>
-        <MapPin size={56} color="#5C6BC0" />
-        <Text style={styles.titulo}>Endereço</Text>
-        <Text style={styles.endereco}>R. Sebastião Alves Marcato, 119{`\n`}Nova Era, Juiz de Fora - MG{`\n`}36087-060</Text>
-        <TouchableOpacity style={styles.botao} onPress={abrirMapa}>
-          <ExternalLink size={20} color="#fff" />
-          <Text style={styles.botaoTexto}>Abrir no Maps</Text>
-        </TouchableOpacity>
+        <View style={styles.icon}>
+          <MapPin size={56} color="#5C6BC0" />
+        </View>
+        <View style={styles.card}>
+          <Text style={styles.endereco}>R. Sebastião Alves Marcato, 119{`\n`}Nova Era, Juiz de Fora - MG{`\n`}36087-060</Text>
+          <TouchableOpacity style={styles.botao} onPress={abrirMapa} accessibilityRole="button">
+            <ExternalLink size={20} color="#fff" />
+            <Text style={styles.botaoTexto}>Abrir no Maps</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
@@ -31,9 +34,10 @@ export default function EnderecoScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F3F4F6' },
-  container: { flex: 1, alignItems: 'center', padding: 24, paddingTop: 40 },
-  titulo: { fontSize: 26, fontWeight: 'bold', color: '#1F2937', marginTop: 16 },
-  endereco: { textAlign: 'center', color: '#4B5563', fontSize: 17, lineHeight: 26, marginTop: 20 },
-  botao: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#5C6BC0', paddingHorizontal: 24, paddingVertical: 14, borderRadius: 12, marginTop: 30 },
+  container: { flex: 1, padding: 20, paddingTop: 40 },
+  icon: { alignItems: 'center', marginBottom: 24 },
+  card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, padding: 24, alignItems: 'center' },
+  endereco: { textAlign: 'center', color: '#374151', fontSize: 17, lineHeight: 26 },
+  botao: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#5C6BC0', paddingHorizontal: 24, paddingVertical: 14, borderRadius: 10, marginTop: 24 },
   botaoTexto: { color: '#fff', fontSize: 16, fontWeight: '600' },
 });
