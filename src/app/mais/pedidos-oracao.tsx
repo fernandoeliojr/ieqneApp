@@ -1,23 +1,37 @@
-import { Text, View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Switch, Linking } from 'react-native';
-import { useState } from 'react';
-import { TextInputMask } from 'react-native-masked-text';
+import { Text, View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Linking } from 'react-native';
+import { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PageHeader } from '../../components/PageHeader';
+import { useAuth } from '../../context/AuthContext';
 
 const AREAS = ['Área Espiritual', 'Casamento', 'Família', 'Saúde', 'Trabalho', 'Vida Financeira', 'Vida Ministerial', 'Outros'];
 
 export default function PedidosOracaoScreen() {
+  const { user } = useAuth();
   const [area, setArea] = useState(AREAS[0]);
   const [pedido, setPedido] = useState('');
   const [nome, setNome] = useState('');
-  const [permitirContato, setPermitirContato] = useState(false);
   const [telefone, setTelefone] = useState('');
 
+  useEffect(() => {
+    (async () => {
+      if (user) {
+        const savedProfile = await AsyncStorage.getItem(`user_profile_${user.id}`);
+        if (savedProfile) {
+          const parsed = JSON.parse(savedProfile);
+          setNome(parsed.nome || '');
+          setTelefone(parsed.celular || '');
+        }
+      }
+    })();
+  }, [user]);
+
   const handleSubmit = async () => {
-    if (!pedido || !nome || (permitirContato && telefone.replace(/\D/g, '').length < 10)) {
-      Alert.alert('Erro', permitirContato ? 'Preencha o pedido, nome e o número de celular.' : 'Preencha o pedido de oração e o seu nome.');
+    if (!pedido.trim() || !nome.trim()) {
+      Alert.alert('Erro', 'Preencha o pedido de oração e o seu nome.');
       return;
     }
-    const fullMessage = `Pedido de Oração: ${pedido}\nÁrea: ${area}\nNome: ${nome}\nTelefone: ${permitirContato ? telefone : 'Não informado'}`;
+    const fullMessage = `Pedido de Oração: ${pedido.trim()}\nÁrea: ${area}\nNome: ${nome.trim()}\nTelefone: ${telefone || 'Não informado'}`;
     try {
       await Linking.openURL(`https://wa.me/5532999404714?text=${encodeURIComponent(fullMessage)}`);
     } catch {
@@ -25,9 +39,6 @@ export default function PedidosOracaoScreen() {
       return;
     }
     setPedido('');
-    setNome('');
-    setTelefone('');
-    setPermitirContato(false);
   };
 
   return (
@@ -44,25 +55,6 @@ export default function PedidosOracaoScreen() {
         </View>
         <TextInput style={styles.input} placeholder="Seu nome" placeholderTextColor="#9CA3AF" value={nome} onChangeText={setNome} autoCapitalize="words" />
         <TextInput style={[styles.input, styles.textArea]} placeholder="Escreva seu pedido de oração" placeholderTextColor="#9CA3AF" value={pedido} onChangeText={setPedido} multiline numberOfLines={6} />
-        <View style={styles.switchRow}>
-          <Text style={styles.switchText}>Permitir contato via WhatsApp</Text>
-          <Switch value={permitirContato} onValueChange={setPermitirContato} trackColor={{ true: '#9FA8DA' }} thumbColor="#5C6BC0" />
-        </View>
-        {permitirContato && (
-            <TextInputMask
-                style={styles.input}
-                type={'cel-phone'}
-                options={{
-                    maskType: 'BRL',
-                    withDDD: true,
-                    dddMask: '(99) '
-                }}
-                placeholder="Telefone: (xx) xxxxx-xxxx"
-                value={telefone}
-                onChangeText={setTelefone}
-                keyboardType="phone-pad"
-            />
-        )}
         <TouchableOpacity style={styles.botao} onPress={handleSubmit}>
           <Text style={styles.botaoTexto}>Enviar pedido</Text>
         </TouchableOpacity>
@@ -83,8 +75,6 @@ const styles = StyleSheet.create({
   areaTextSelected: { color: '#fff' },
   input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#D1D5DB', borderRadius: 10, padding: 14, marginBottom: 14 },
   textArea: { height: 140, textAlignVertical: 'top' },
-  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  switchText: { color: '#374151', flex: 1, marginRight: 12 },
   botao: { backgroundColor: '#5C6BC0', padding: 15, borderRadius: 10, alignItems: 'center', marginTop: 10 },
   botaoTexto: { color: '#fff', fontWeight: 'bold' },
 });
