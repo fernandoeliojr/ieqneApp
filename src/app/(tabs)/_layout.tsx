@@ -46,9 +46,9 @@ export default function TabLayout() {
         },
         tabBarBackground: () => (
           <BlurView
-            intensity={80}
+            intensity={Platform.OS === 'android' ? 50 : 80}
             tint="light"
-            style={StyleSheet.absoluteFill}
+            style={[StyleSheet.absoluteFill, { backgroundColor: Platform.OS === 'android' ? 'rgba(255, 255, 255, 0.7)' : 'transparent' }]}
           />
         ),
         tabBarShowLabel: true,
