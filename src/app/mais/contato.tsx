@@ -1,21 +1,35 @@
 import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Text, Linking } from 'react-native';
-import { useState } from 'react';
-import { TextInputMask } from 'react-native-masked-text';
+import { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PageHeader } from '../../components/PageHeader';
+import { useAuth } from '../../context/AuthContext';
 
 export default function ContatoScreen() {
+  const { user } = useAuth();
   const [assunto, setAssunto] = useState('');
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
-  const [telefoneRaw, setTelefoneRaw] = useState('');
   const [mensagem, setMensagem] = useState('');
 
+  useEffect(() => {
+    (async () => {
+      if (user) {
+        const savedProfile = await AsyncStorage.getItem(`user_profile_${user.id}`);
+        if (savedProfile) {
+          const parsed = JSON.parse(savedProfile);
+          setNome(parsed.nome || '');
+          setTelefone(parsed.celular || '');
+        }
+      }
+    })();
+  }, [user]);
+
   const handleSubmit = async () => {
-    if (!assunto || !nome || !telefoneRaw || telefoneRaw.length < 10 || !mensagem) {
-      Alert.alert('Erro', 'Preencha todos os campos corretamente.');
+    if (!assunto || !nome || !mensagem) {
+      Alert.alert('Erro', 'Preencha o nome, assunto e a mensagem.');
       return;
     }
-    const fullMessage = `Assunto: ${assunto}\nNome: ${nome}\nTelefone: ${telefone}\n\n${mensagem}`;
+    const fullMessage = `Assunto: ${assunto}\nNome: ${nome}\nTelefone: ${telefone || 'Não informado'}\n\n${mensagem}`;
     try {
       await Linking.openURL(`https://wa.me/5532999404714?text=${encodeURIComponent(fullMessage)}`);
     } catch {
@@ -23,9 +37,6 @@ export default function ContatoScreen() {
       return;
     }
     setAssunto('');
-    setNome('');
-    setTelefone('');
-    setTelefoneRaw('');
     setMensagem('');
   };
 
@@ -35,25 +46,6 @@ export default function ContatoScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <Text style={styles.titulo}>Enviar mensagem</Text>
         <TextInput style={styles.input} placeholder="Seu nome" placeholderTextColor="#9CA3AF" value={nome} onChangeText={setNome} autoCapitalize="words" />
-
-        <TextInputMask
-            style={styles.input}
-            type={'cel-phone'}
-            options={{
-                maskType: 'BRL',
-                withDDD: true,
-                dddMask: '(99) '
-            }}
-            placeholder="Telefone: (xx) xxxxx-xxxx"
-            placeholderTextColor="#9CA3AF"
-            value={telefone}
-            onChangeText={(text, raw) => {
-                setTelefone(text);
-                setTelefoneRaw(raw || '');
-            }}
-            keyboardType="phone-pad"
-        />
-
         <TextInput style={styles.input} placeholder="Assunto" placeholderTextColor="#9CA3AF" value={assunto} onChangeText={setAssunto} />
         <TextInput style={[styles.input, styles.textArea]} placeholder="Mensagem" placeholderTextColor="#9CA3AF" value={mensagem} onChangeText={setMensagem} multiline numberOfLines={6} />
         <TouchableOpacity style={styles.botao} onPress={handleSubmit}>
