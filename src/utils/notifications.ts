@@ -13,7 +13,7 @@ Notifications.setNotificationHandler({
 });
 
 export async function registerForPushNotificationsAsync() {
-  if (Platform.OS === 'web') {
+  if (Platform.OS === 'web' || Platform.OS === 'android') {
     return;
   }
 
@@ -30,7 +30,12 @@ export async function registerForPushNotificationsAsync() {
     return;
   }
 
-  const token = (await Notifications.getExpoPushTokenAsync()).data;
-  console.log('Expo Push Token:', token);
-  return token;
+  try {
+    const token = (await Notifications.getExpoPushTokenAsync()).data;
+    console.log('Expo Push Token:', token);
+    return token;
+  } catch (error) {
+    console.warn('Não foi possível obter token de push no ambiente atual:', error);
+    return;
+  }
 }
