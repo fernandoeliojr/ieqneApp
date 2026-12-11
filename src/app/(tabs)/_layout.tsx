@@ -54,6 +54,15 @@ export default function TabLayout() {
         tabBarShowLabel: true,
         tabBarActiveTintColor: '#5C6BC0',
         tabBarInactiveTintColor: '#999',
+        tabBarItemStyle: {
+          justifyContent: 'center',
+          alignItems: 'center',
+          paddingVertical: 5,
+        },
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontWeight: '500',
+        },
       }}
     >
       <Tabs.Screen
