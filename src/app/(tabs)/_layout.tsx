@@ -28,13 +28,13 @@ export default function TabLayout() {
       screenOptions={{
         tabBarStyle: {
           position: 'absolute',
-          bottom: 15,
+          bottom: 10,
           left: 40,
           right: 40,
           elevation: 0,
           backgroundColor: 'transparent',
           borderRadius: 30,
-          height: 70,
+          height: 60,
           overflow: 'hidden',
           shadowColor: '#000',
           shadowOffset: {
@@ -51,9 +51,12 @@ export default function TabLayout() {
             style={StyleSheet.absoluteFill}
           />
         ),
-        tabBarShowLabel: true,
+        tabBarShowLabel: false,
         tabBarActiveTintColor: '#5C6BC0',
         tabBarInactiveTintColor: '#999',
+        tabBarItemStyle: {
+          paddingVertical: 5,
+        },
       }}
     >
       <Tabs.Screen
