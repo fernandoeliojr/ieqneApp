@@ -30,8 +30,7 @@ export default function TabLayout() {
         tabBarStyle: {
           position: 'absolute',
           bottom: 35,
-          left: Platform.OS === 'ios' ? 90 : 40,
-          right: Platform.OS === 'ios' ? 90 : 40,
+          marginHorizontal: Platform.OS === 'ios' ? 40 : 20,
           elevation: 0,
           backgroundColor: 'transparent',
           borderRadius: 30,
