@@ -42,8 +42,8 @@ export default function PedidosOracaoScreen() {
             </TouchableOpacity>
           ))}
         </View>
-        <TextInput style={styles.input} placeholder="Seu nome" value={nome} onChangeText={setNome} autoCapitalize="words" />
-        <TextInput style={[styles.input, styles.textArea]} placeholder="Escreva seu pedido de oração" value={pedido} onChangeText={setPedido} multiline numberOfLines={6} />
+        <TextInput style={styles.input} placeholder="Seu nome" placeholderTextColor="#9CA3AF" value={nome} onChangeText={setNome} autoCapitalize="words" />
+        <TextInput style={[styles.input, styles.textArea]} placeholder="Escreva seu pedido de oração" placeholderTextColor="#9CA3AF" value={pedido} onChangeText={setPedido} multiline numberOfLines={6} />
         <View style={styles.switchRow}>
           <Text style={styles.switchText}>Permitir contato via WhatsApp</Text>
           <Switch value={permitirContato} onValueChange={setPermitirContato} trackColor={{ true: '#9FA8DA' }} thumbColor="#5C6BC0" />
