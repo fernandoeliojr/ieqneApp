@@ -28,7 +28,7 @@ export default function TabLayout() {
       screenOptions={{
         tabBarStyle: {
           position: 'absolute',
-          bottom: 25,
+          bottom: 35,
           left: 40,
           right: 40,
           elevation: 0,
