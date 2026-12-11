@@ -62,6 +62,7 @@ export default function TabLayout() {
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '500',
+          color: '#999', // Definindo explicitamente
         },
       }}
     >
