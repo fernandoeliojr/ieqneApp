@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Alert, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View, Platform } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PageHeader } from '../../components/PageHeader';
 import { useAuth } from '../../context/AuthContext';
@@ -43,8 +43,8 @@ export default function TestemunhoScreen() {
       <PageHeader title="Testemunho" />
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <Text style={styles.titulo}>Enviar testemunho</Text>
-        <TextInput style={styles.input} placeholder={Platform.OS === 'ios' ? "Seu nome" : ""} value={nome} onChangeText={setNome} autoCapitalize="words" />
-        <TextInput style={[styles.input, styles.textArea]} placeholder={Platform.OS === 'ios' ? "Seu testemunho" : ""} value={texto} onChangeText={setTexto} multiline numberOfLines={6} />
+        <TextInput style={styles.input} placeholder="Seu nome" placeholderTextColor="#9CA3AF" value={nome} onChangeText={setNome} autoCapitalize="words" />
+        <TextInput style={[styles.input, styles.textArea]} placeholder="Seu testemunho" placeholderTextColor="#9CA3AF" value={texto} onChangeText={setTexto} multiline numberOfLines={6} />
         <TouchableOpacity style={styles.botao} onPress={handleSubmit} accessibilityRole="button">
           <Text style={styles.botaoTexto}>Enviar</Text>
         </TouchableOpacity>
