@@ -1,7 +1,7 @@
 import { Text, View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Switch, Linking } from 'react-native';
 import { useState } from 'react';
+import { TextInputMask } from 'react-native-masked-text';
 import { PageHeader } from '../../components/PageHeader';
-import { formatPhoneBR } from '../../utils/mask';
 
 const AREAS = ['Área Espiritual', 'Casamento', 'Família', 'Saúde', 'Trabalho', 'Vida Financeira', 'Vida Ministerial', 'Outros'];
 
@@ -48,7 +48,21 @@ export default function PedidosOracaoScreen() {
           <Text style={styles.switchText}>Permitir contato via WhatsApp</Text>
           <Switch value={permitirContato} onValueChange={setPermitirContato} trackColor={{ true: '#9FA8DA' }} thumbColor="#5C6BC0" />
         </View>
-        {permitirContato && <TextInput style={styles.input} placeholder="Telefone: (xx) xxxxx-xxxx" value={telefone} onChangeText={(text) => setTelefone(formatPhoneBR(text))} keyboardType="phone-pad" maxLength={15} />}
+        {permitirContato && (
+            <TextInputMask
+                style={styles.input}
+                type={'cel-phone'}
+                options={{
+                    maskType: 'BRL',
+                    withDDD: true,
+                    dddMask: '(99) '
+                }}
+                placeholder="Telefone: (xx) xxxxx-xxxx"
+                value={telefone}
+                onChangeText={setTelefone}
+                keyboardType="phone-pad"
+            />
+        )}
         <TouchableOpacity style={styles.botao} onPress={handleSubmit}>
           <Text style={styles.botaoTexto}>Enviar pedido</Text>
         </TouchableOpacity>

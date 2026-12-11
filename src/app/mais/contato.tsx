@@ -1,17 +1,17 @@
-import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Text, Linking } from 'react-native';
+import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Text, Linking, Platform } from 'react-native';
 import { useState } from 'react';
+import { TextInputMask } from 'react-native-masked-text';
 import { PageHeader } from '../../components/PageHeader';
-import { formatPhoneBR } from '../../utils/mask';
 
 export default function ContatoScreen() {
   const [assunto, setAssunto] = useState('');
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
-  const [mensagem, setMensagem] = useState('');
+  const [telefoneRaw, setTelefoneRaw] = useState('');
 
   const handleSubmit = async () => {
-    if (!assunto || !nome || !telefone || !mensagem) {
-      Alert.alert('Erro', 'Preencha todos os campos.');
+    if (!assunto || !nome || !telefoneRaw || telefoneRaw.length < 10 || !mensagem) {
+      Alert.alert('Erro', 'Preencha todos os campos corretamente.');
       return;
     }
     const fullMessage = `Assunto: ${assunto}\nNome: ${nome}\nTelefone: ${telefone}\n\n${mensagem}`;
@@ -24,8 +24,10 @@ export default function ContatoScreen() {
     setAssunto('');
     setNome('');
     setTelefone('');
+    setTelefoneRaw('');
     setMensagem('');
   };
+  const [mensagem, setMensagem] = useState('');
 
   return (
     <View style={styles.screen}>
@@ -33,7 +35,24 @@ export default function ContatoScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <Text style={styles.titulo}>Enviar mensagem</Text>
         <TextInput style={styles.input} placeholder="Seu nome" value={nome} onChangeText={setNome} autoCapitalize="words" />
-        <TextInput style={styles.input} placeholder="Telefone: (xx) xxxxx-xxxx" value={telefone} onChangeText={(text) => setTelefone(formatPhoneBR(text))} keyboardType="phone-pad" maxLength={15} />
+
+        <TextInputMask
+            style={styles.input}
+            type={'cel-phone'}
+            options={{
+                maskType: 'BRL',
+                withDDD: true,
+                dddMask: '(99) '
+            }}
+            placeholder="Telefone: (xx) xxxxx-xxxx"
+            value={telefone}
+            onChangeText={(text, raw) => {
+                setTelefone(text);
+                setTelefoneRaw(raw || '');
+            }}
+            keyboardType="phone-pad"
+        />
+
         <TextInput style={styles.input} placeholder="Assunto" value={assunto} onChangeText={setAssunto} />
         <TextInput style={[styles.input, styles.textArea]} placeholder="Mensagem" value={mensagem} onChangeText={setMensagem} multiline numberOfLines={6} />
         <TouchableOpacity style={styles.botao} onPress={handleSubmit}>
