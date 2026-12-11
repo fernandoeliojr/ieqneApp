@@ -63,7 +63,7 @@ export default function TabLayout() {
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '500',
-          marginTop: Platform.OS === 'ios' ? 2 : 2,
+          marginTop: Platform.OS === 'ios' ? 1 : 2,
         },
       }}
     >
