@@ -58,11 +58,12 @@ export default function TabLayout() {
         tabBarItemStyle: {
           justifyContent: 'center',
           alignItems: 'center',
+          paddingTop: Platform.OS === 'ios' ? 10 : 0,
         },
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '500',
-          marginTop: 2,
+          marginTop: Platform.OS === 'ios' ? 2 : 2,
         },
       }}
     >
