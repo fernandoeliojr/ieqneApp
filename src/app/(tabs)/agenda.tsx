@@ -4,7 +4,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Dimensions,
   TextInput,
 } from 'react-native';
 import * as Linking from 'expo-linking';
@@ -16,8 +15,6 @@ import { useAuth } from '../../context/AuthContext';
 import { filterEvents } from '../../utils/eventSearch';
 import { getMonthCalendar, getDaysWithEvents } from '../../utils/calendarUtils';
 import { createWhatsAppUrl } from '../../utils/eventShare';
-
-const { width } = Dimensions.get('window');
 
 function formatDate(date: string) {
   const [year, month, day] = date.split('-');

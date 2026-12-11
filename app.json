@@ -33,7 +33,6 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/notification-icon.png",
           "color": "#5C6BC0"
         }
       ],

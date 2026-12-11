@@ -13,12 +13,10 @@ import {
 } from 'react-native';
 import { TextInputMask } from 'react-native-masked-text';
 import { Camera, LogOut, Mail, Phone, User } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
 import { AuthRequired } from '../../components/AuthRequired';
 import { useAuth } from '../../context/AuthContext';
 
 export default function PerfilScreen() {
-  const router = useRouter();
   const { user, signOut } = useAuth();
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState(user?.email || '');
@@ -78,7 +76,7 @@ export default function PerfilScreen() {
       const perfil = { nome, email, celular, sexo, image };
       await AsyncStorage.setItem(`user_profile_${user.id}`, JSON.stringify(perfil));
       Alert.alert('Sucesso', 'Perfil salvo no seu dispositivo!');
-    } catch (error) {
+    } catch {
       Alert.alert('Erro', 'Não foi possível salvar os dados localmente.');
     }
   };

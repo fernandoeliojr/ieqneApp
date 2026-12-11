@@ -1,4 +1,4 @@
-import { Text, View, StyleSheet, TouchableOpacity, ScrollView, Dimensions } from 'react-native';
+import { Text, View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Users, Baby, Flame, Heart as HeartIcon, Plane, ChevronDown, ChevronUp, Heart, LogIn } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';

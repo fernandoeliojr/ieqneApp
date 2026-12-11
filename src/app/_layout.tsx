@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import * as Notifications from 'expo-notifications';
 import { EventsProvider } from '../context/EventsContext';
 import { AuthProvider } from '../context/AuthContext';
 import { registerForPushNotificationsAsync } from '../utils/notifications';
