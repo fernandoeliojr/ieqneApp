@@ -257,6 +257,8 @@ export function EventsProvider({ children }: { children: ReactNode }) {
   const [eventsData, setEventsData] = useState<ChurchEvent[]>(DEFAULT_EVENTS);
   const [albumsData, setAlbumsData] = useState<ChurchAlbum[]>(DEMO_ALBUMS);
 
+  const isUUID = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -375,18 +377,20 @@ export function EventsProvider({ children }: { children: ReactNode }) {
 
     setAttendanceSummaries(prev => ({ ...prev, [eventId]: nextSummary }));
 
-    const { error } = await supabase.from('attendees').upsert(
-      {
-        event_id: eventId,
-        user_id: user.id,
-        attending: nextSummary.userAttending,
-      },
-      { onConflict: 'event_id,user_id' }
-    );
+    if (isUUID(eventId)) {
+      const { error } = await supabase.from('attendees').upsert(
+        {
+          event_id: eventId,
+          user_id: user.id,
+          attending: nextSummary.userAttending,
+        },
+        { onConflict: 'event_id,user_id' }
+      );
 
-    if (error) {
-      setAttendanceSummaries(prev => ({ ...prev, [eventId]: previousSummary }));
-      console.warn('Não foi possível atualizar a presença', error.message);
+      if (error) {
+        setAttendanceSummaries(prev => ({ ...prev, [eventId]: previousSummary }));
+        console.warn('Não foi possível atualizar a presença', error.message);
+      }
     }
   };
 

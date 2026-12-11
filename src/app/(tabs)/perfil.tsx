@@ -117,7 +117,7 @@ export default function PerfilScreen() {
           <Text style={styles.label}>Nome completo</Text>
           <View style={styles.inputContainer}>
             <User size={19} color="#5C6BC0" />
-            <TextInput style={styles.input} value={nome} onChangeText={setNome} placeholder="Seu nome" />
+            <TextInput style={styles.input} value={nome} onChangeText={setNome} placeholder="Seu nome" placeholderTextColor="#9CA3AF" />
           </View>
         </View>
 
@@ -133,7 +133,7 @@ export default function PerfilScreen() {
           <Text style={styles.label}>Celular</Text>
           <View style={styles.inputContainer}>
             <Phone size={19} color="#5C6BC0" />
-            <TextInputMask type={'cel-phone'} options={{maskType: 'BRL', withDDD: true, dddMask: '(99) '}} style={styles.input} value={celular} onChangeText={setCelular} keyboardType="phone-pad" placeholder="(00) 00000-0000" />
+            <TextInputMask type={'cel-phone'} options={{maskType: 'BRL', withDDD: true, dddMask: '(99) '}} style={styles.input} value={celular} onChangeText={setCelular} keyboardType="phone-pad" placeholder="(00) 00000-0000" placeholderTextColor="#9CA3AF" />
           </View>
         </View>
 
