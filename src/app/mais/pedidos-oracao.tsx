@@ -1,7 +1,7 @@
 import { Text, View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Switch, Linking } from 'react-native';
 import { useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
-import { TextInputMask } from 'react-native-masked-text';
+import { formatPhoneBR } from '../../utils/mask';
 
 const AREAS = ['Área Espiritual', 'Casamento', 'Família', 'Saúde', 'Trabalho', 'Vida Financeira', 'Vida Ministerial', 'Outros'];
 
@@ -12,13 +12,18 @@ export default function PedidosOracaoScreen() {
   const [permitirContato, setPermitirContato] = useState(false);
   const [telefone, setTelefone] = useState('');
 
-  const handleSubmit = () => {
-    if (!pedido || !nome || (permitirContato && !telefone)) {
+  const handleSubmit = async () => {
+    if (!pedido || !nome || (permitirContato && telefone.replace(/\D/g, '').length < 10)) {
       Alert.alert('Erro', permitirContato ? 'Preencha o pedido, nome e o número de celular.' : 'Preencha o pedido de oração e o seu nome.');
       return;
     }
-    const fullMessage = `Pedido de Oração: ${pedido}\nÁrea: ${area}\nNome: ${nome}\nTelefone: ${telefone || 'Não informado'}`;
-    Linking.openURL(`https://wa.me/5532999404714?text=${encodeURIComponent(fullMessage)}`);
+    const fullMessage = `Pedido de Oração: ${pedido}\nÁrea: ${area}\nNome: ${nome}\nTelefone: ${permitirContato ? telefone : 'Não informado'}`;
+    try {
+      await Linking.openURL(`https://wa.me/5532999404714?text=${encodeURIComponent(fullMessage)}`);
+    } catch {
+      Alert.alert('Erro', 'Não foi possível abrir o WhatsApp.');
+      return;
+    }
     setPedido('');
     setNome('');
     setTelefone('');
@@ -37,14 +42,13 @@ export default function PedidosOracaoScreen() {
             </TouchableOpacity>
           ))}
         </View>
-        <TextInputMask type={"cel-phone"} options={{maskType: "BRL", withDDD: true, dddMask: "(99) "}} style={styles.input} placeholder="Seu telefone" value={telefone} onChangeText={setTelefone} keyboardType="phone-pad" />
         <TextInput style={styles.input} placeholder="Seu nome" value={nome} onChangeText={setNome} autoCapitalize="words" />
         <TextInput style={[styles.input, styles.textArea]} placeholder="Escreva seu pedido de oração" value={pedido} onChangeText={setPedido} multiline numberOfLines={6} />
         <View style={styles.switchRow}>
           <Text style={styles.switchText}>Permitir contato via WhatsApp</Text>
           <Switch value={permitirContato} onValueChange={setPermitirContato} trackColor={{ true: '#9FA8DA' }} thumbColor="#5C6BC0" />
         </View>
-        {permitirContato && <TextInputMask type={'cel-phone'} options={{maskType: 'BRL', withDDD: true, dddMask: '(99) '}} style={styles.input} placeholder="Número do celular" value={telefone} onChangeText={setTelefone} keyboardType="phone-pad" />}
+        {permitirContato && <TextInput style={styles.input} placeholder="Telefone: (xx) xxxxx-xxxx" value={telefone} onChangeText={(text) => setTelefone(formatPhoneBR(text))} keyboardType="phone-pad" maxLength={15} />}
         <TouchableOpacity style={styles.botao} onPress={handleSubmit}>
           <Text style={styles.botaoTexto}>Enviar pedido</Text>
         </TouchableOpacity>
