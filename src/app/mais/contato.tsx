@@ -1,4 +1,4 @@
-import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Text, Linking, Platform } from 'react-native';
+import { View, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, Text, Linking } from 'react-native';
 import { useState } from 'react';
 import { TextInputMask } from 'react-native-masked-text';
 import { PageHeader } from '../../components/PageHeader';
@@ -8,6 +8,7 @@ export default function ContatoScreen() {
   const [nome, setNome] = useState('');
   const [telefone, setTelefone] = useState('');
   const [telefoneRaw, setTelefoneRaw] = useState('');
+  const [mensagem, setMensagem] = useState('');
 
   const handleSubmit = async () => {
     if (!assunto || !nome || !telefoneRaw || telefoneRaw.length < 10 || !mensagem) {
@@ -27,14 +28,13 @@ export default function ContatoScreen() {
     setTelefoneRaw('');
     setMensagem('');
   };
-  const [mensagem, setMensagem] = useState('');
 
   return (
     <View style={styles.screen}>
       <PageHeader title="Contato" subtitle="Fale conosco e envie sua mensagem." />
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <Text style={styles.titulo}>Enviar mensagem</Text>
-        <TextInput style={styles.input} placeholder="Seu nome" value={nome} onChangeText={setNome} autoCapitalize="words" />
+        <TextInput style={styles.input} placeholder="Seu nome" placeholderTextColor="#9CA3AF" value={nome} onChangeText={setNome} autoCapitalize="words" />
 
         <TextInputMask
             style={styles.input}
@@ -45,6 +45,7 @@ export default function ContatoScreen() {
                 dddMask: '(99) '
             }}
             placeholder="Telefone: (xx) xxxxx-xxxx"
+            placeholderTextColor="#9CA3AF"
             value={telefone}
             onChangeText={(text, raw) => {
                 setTelefone(text);
@@ -53,8 +54,8 @@ export default function ContatoScreen() {
             keyboardType="phone-pad"
         />
 
-        <TextInput style={styles.input} placeholder="Assunto" value={assunto} onChangeText={setAssunto} />
-        <TextInput style={[styles.input, styles.textArea]} placeholder="Mensagem" value={mensagem} onChangeText={setMensagem} multiline numberOfLines={6} />
+        <TextInput style={styles.input} placeholder="Assunto" placeholderTextColor="#9CA3AF" value={assunto} onChangeText={setAssunto} />
+        <TextInput style={[styles.input, styles.textArea]} placeholder="Mensagem" placeholderTextColor="#9CA3AF" value={mensagem} onChangeText={setMensagem} multiline numberOfLines={6} />
         <TouchableOpacity style={styles.botao} onPress={handleSubmit}>
           <Text style={styles.botaoTexto}>Enviar mensagem</Text>
         </TouchableOpacity>
