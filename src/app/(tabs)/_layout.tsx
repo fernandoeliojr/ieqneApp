@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router';
 import { Home, Calendar, Heart, User, MoreHorizontal, Lock } from 'lucide-react-native';
 import { View, StyleSheet } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useAuth } from '../../context/AuthContext';
 
 export default function TabLayout() {
@@ -31,9 +32,10 @@ export default function TabLayout() {
           left: 20,
           right: 20,
           elevation: 0,
-          backgroundColor: '#ffffff',
+          backgroundColor: 'transparent',
           borderRadius: 15,
           height: 70,
+          overflow: 'hidden',
           shadowColor: '#000',
           shadowOffset: {
             width: 0,
@@ -42,6 +44,13 @@ export default function TabLayout() {
           shadowOpacity: 0.25,
           shadowRadius: 3.5,
         },
+        tabBarBackground: () => (
+          <BlurView
+            intensity={80}
+            tint="light"
+            style={StyleSheet.absoluteFill}
+          />
+        ),
         tabBarShowLabel: true,
         tabBarActiveTintColor: '#5C6BC0',
         tabBarInactiveTintColor: '#999',
