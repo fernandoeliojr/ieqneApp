@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Home, Calendar, Heart, User, MoreHorizontal, Lock } from 'lucide-react-native';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useAuth } from '../../context/AuthContext';
 
@@ -9,12 +9,13 @@ export default function TabLayout() {
 
   const renderIcon = (Icon: any, color: any, size: number, locked: boolean) => {
     const iconColor = color ?? '#999';
+    const iconStyle = { marginTop: Platform.OS === 'android' ? 5 : 0 };
 
     if (!locked) {
-      return <Icon color={iconColor} size={size} />;
+      return <View style={iconStyle}><Icon color={iconColor} size={size} /></View>;
     }
     return (
-      <View style={styles.lockedIconContainer}>
+      <View style={[styles.lockedIconContainer, iconStyle]}>
         <Icon color={iconColor} size={size} />
         <View style={styles.lockBadge}>
           <Lock color="#fff" size={10} />
