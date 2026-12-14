@@ -18,9 +18,11 @@ export default function DevocionalScreen() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
+      const now = new Date().toISOString();
       const { data, error } = await supabase
         .from('devocionais')
         .select('*')
+        .lte('data', now) // Apenas devocionais que já devem estar públicos
         .order('data', { ascending: false });
 
       if (cancelled) return;
