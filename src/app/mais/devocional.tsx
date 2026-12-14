@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Image, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Image, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { PageHeader } from '../../components/PageHeader';
+import { useRouter } from 'expo-router';
 import { supabase } from '../../lib/supabase';
 
 type Devocional = {
@@ -38,12 +39,19 @@ export default function DevocionalScreen() {
     };
   }, []);
 
+  const router = useRouter();
+
   const renderItem = ({ item }: { item: Devocional }) => (
     <View style={styles.card}>
       <Text style={styles.cardData}>{item.data}</Text>
       <Text style={styles.cardTitulo}>{item.titulo}</Text>
       {item.imagem_url ? (
-        <Image source={{ uri: item.imagem_url }} style={styles.imagem} />
+        <TouchableOpacity
+          onPress={() => router.push(`/mais/devocional/${item.id}`)}
+          style={styles.link}
+        >
+          <Image source={{ uri: item.imagem_url }} style={styles.imagem} />
+        </TouchableOpacity>
       ) : null}
       <Text style={styles.cardTexto}>{item.texto}</Text>
     </View>
@@ -81,4 +89,5 @@ const styles = StyleSheet.create({
   imagem: { width: '100%', height: 200, borderRadius: 10, marginBottom: 10 },
   cardTexto: { fontSize: 16, color: '#374151', lineHeight: 22 },
   vazio: { textAlign: 'center', marginTop: 20, color: '#6B7280' },
+  link: { marginVertical: 5 },
 });

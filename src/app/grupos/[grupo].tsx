@@ -35,6 +35,13 @@ const GRUPOS = {
     descricao: 'É o departamento missionário de mulheres da Igreja do Evangelho Quadrangular.',
     culto: 'Culto todas as 3ª quartas-feiras do mês, às 19h30.',
   },
+  casais: {
+    nome: 'Casais',
+    sigla: 'Ministério de Casais',
+    icon: Users,
+    cor: '#10B981',
+    descricao: 'Ministério dedicado ao fortalecimento dos casais através da Palavra de Deus, comunhão e aconselhamento bíblico, visando o bem-estar da família.',
+  },
   missoes: {
     nome: 'Missões',
     sigla: 'Secretaria Geral de Missões (SGM)',
@@ -87,10 +94,12 @@ export default function GrupoScreen() {
         <Text style={styles.sectionTitle}>Sobre o grupo</Text>
         <Text style={styles.description}>{dados.descricao}</Text>
 
-        <View style={styles.scheduleBox}>
-          <Text style={styles.scheduleLabel}>Horário do culto</Text>
-          <Text style={styles.schedule}>{dados.culto}</Text>
-        </View>
+        {'culto' in dados && (
+          <View style={styles.scheduleBox}>
+            <Text style={styles.scheduleLabel}>Horário do culto</Text>
+            <Text style={styles.schedule}>{(dados as { culto: string }).culto}</Text>
+          </View>
+        )}
       </View>
     </ScrollView>
   );

@@ -21,6 +21,7 @@ export default function HomeScreen() {
     { nome: 'Jovens', slug: 'jovens', icon: Flame, cor: '#EF4444' },
     { nome: 'Mulheres', slug: 'mulheres', icon: HeartIcon, cor: '#EC4899' },
     { nome: 'Missões', slug: 'missoes', icon: Plane, cor: '#8B5CF6' },
+    { nome: 'Casais', slug: 'casais', icon: Users, cor: '#10B981' },
   ];
 
   // Filtrar eventos dos próximos 4 dias

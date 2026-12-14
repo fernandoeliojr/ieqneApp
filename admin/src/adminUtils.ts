@@ -14,13 +14,6 @@ export type AttendanceRecord = {
   attending: boolean;
 };
 
-export type AdminPhoto = {
-  id: string;
-  event_id: string;
-  image_url: string;
-  caption: string;
-  created_at?: string;
-};
 
 export type EventStatus = 'future' | 'past';
 
@@ -90,9 +83,4 @@ function normalize(value: string) {
     .replace(/[̀-ͯ]/g, '')
     .toLocaleLowerCase('pt-BR')
     .trim();
-}
-
-export function filterPhotosByEvent(photos: AdminPhoto[], eventId?: string) {
-  if (!eventId || eventId === 'all') return photos;
-  return photos.filter(p => p.event_id === eventId);
 }
