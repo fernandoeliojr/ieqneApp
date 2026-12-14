@@ -76,7 +76,7 @@ export default function DevocionalDetailScreen() {
       <PageHeader title="Detalhes do Devocional" />
       <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
         {devocional && devocional.imagem_url && (
-          <Image source={{ uri: devocional.imagem_url }} style={styles.imagem} />
+          <Image source={{ uri: devocional.imagem_url }} style={styles.imagem} resizeMode="contain" />
         )}
         {devocional && (
           <View style={styles.infoContainer}>
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#F3F4F6' },
   scrollView: { flexGrow: 1 },
   content: { padding: 16 },
-  imagem: { width: '100%', height: 350, borderRadius: 12, marginBottom: 20 },
+  imagem: { width: '100%', height: 350, borderRadius: 12, marginBottom: 20, resizeMode: 'contain' },
   infoContainer: { paddingBottom: 20 },
   data: { fontSize: 14, color: '#6B7280', marginBottom: 10 },
   titulo: { fontSize: 24, fontWeight: 'bold', color: '#1F2937', marginBottom: 16 },
